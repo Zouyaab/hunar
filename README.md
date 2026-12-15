@@ -69,6 +69,10 @@ The screens follow the layout people already know from online marketplaces: a la
 - **Every finished swap adds its tiles to the community wall.** Each profile has its own wall too.
 - In a swap, yellow always means *teach* and teal always means *learn*. Students are round, skills are square.
 
+## Show your work
+
+Once a swap is accepted, both students can attach PDF or PowerPoint files that show their projects. Partners see the list on the swap page, open the files there, and get a notification for each new one. Cancelling the swap deletes its files.
+
 ## How matching works
 
 [`src/domain/matching.ts`](src/domain/matching.ts) scores each pair out of 100:
@@ -116,11 +120,12 @@ src/pages/    One file per screen
 tests/        Unit tests for the rules
 ```
 
-Screens call **services**, services apply the **domain** rules, and only `src/data/db.ts` knows that data lives in `localStorage`.
+Screens call **services**, services apply the **domain** rules, and only `src/data/` knows where data lives: `db.ts` uses `localStorage`, and `files.ts` keeps shared files in IndexedDB.
 
 **Stack:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Vitest.
 
 ## Limits of this version
 
 - Data is stored in one browser, so students on different devices cannot see each other yet. A real backend would replace `src/data/db.ts`.
+- Shared work files also stay in this browser. They are limited to PDF and PowerPoint, 15 MB each, 5 per student in a swap.
 - Sign-in is simulated and has no passwords.

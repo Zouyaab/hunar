@@ -3,9 +3,11 @@
  * Each one checks the rules in src/domain, saves, and notifies the other people involved.
  */
 import * as rules from '../domain/exchange'
+import * as workRules from '../domain/work'
 import { BASE_SKILLS, GENERIC_TOPICS } from '../domain/catalog'
-import type { CategoryId, Database, Exchange, LearningPlan, Leg, Session, Skill, Student } from '../domain/types'
+import type { CategoryId, Database, Exchange, LearningPlan, Leg, Session, Skill, Student, WorkSample } from '../domain/types'
 import { read, setUserId, write } from './db'
+import { deleteFile, getFile, putFile } from './files'
 
 const newId = () => crypto.randomUUID()
 const now = () => new Date().toISOString()
@@ -90,7 +92,11 @@ function update(id: string, actorId: string, change: (x: Exchange) => Exchange, 
 export const acceptRequest = (id: string, userId: string) =>
   update(id, userId, (x) => rules.accept(x, userId), (x) => (x.status === 'accepted' ? 'accepted. Your exchange is on!' : 'accepted. One more answer to go.'))
 export const rejectRequest = (id: string, userId: string) => update(id, userId, (x) => rules.reject(x, userId), () => 'declined the exchange request.')
-export const cancelExchange = (id: string, userId: string) => update(id, userId, (x) => rules.cancel(x, userId), () => 'cancelled the exchange.')
+export function cancelExchange(id: string, userId: string): void {
+  const work = read().exchanges.find((x) => x.id === id)?.work ?? []
+  update(id, userId, (x) => ({ ...rules.cancel(x, userId), work: [] }), () => 'cancelled the exchange.')
+  work.forEach((w) => void deleteFile(w.id).catch(() => {})) // shared files do not outlive a cancelled swap
+}
 export const scheduleSession = (id: string, userId: string, session: Session) =>
   update(id, userId, (x) => rules.schedule(x, userId, session), () => 'set a time for your session.')
 export const completeExchange = (id: string, userId: string) =>
@@ -98,6 +104,46 @@ export const completeExchange = (id: string, userId: string) =>
 export const savePlan = (id: string, userId: string, plan: LearningPlan) => update(id, userId, (x) => rules.attachPlan(x, plan))
 export const leaveReview = (id: string, byId: string, aboutId: string, rating: number, text: string) =>
   update(id, byId, (x) => rules.review(x, { byId, aboutId, rating, text }), () => 'left a review.')
+
+// ---- Work samples ----
+
+/** Check a file before asking for its title, so mistakes show up early. */
+export const checkWorkFile = async (file: File) =>
+  workRules.checkFile(file.name, file.size, new Uint8Array(await file.slice(0, 8).arrayBuffer()))
+
+export async function shareWork(exchangeId: string, userId: string, title: string, file: File): Promise<void> {
+  const sample: WorkSample = { id: newId(), byId: userId, title, fileName: file.name, kind: await checkWorkFile(file), size: file.size, at: now() }
+  const exchange = read().exchanges.find((x) => x.id === exchangeId)
+  if (exchange) workRules.addWork(exchange, sample) // throws before anything is stored
+  await putFile(sample.id, file).catch(() => {
+    throw new Error('This browser could not save the file. Free some space, or leave private mode.')
+  })
+  try {
+    update(exchangeId, userId, (x) => workRules.addWork(x, sample), () => 'shared some of their work with you.')
+  } catch (error) {
+    await deleteFile(sample.id).catch(() => {})
+    throw error
+  }
+}
+
+export async function unshareWork(exchangeId: string, userId: string, workId: string): Promise<void> {
+  update(exchangeId, userId, (x) => workRules.removeWork(x, userId, workId))
+  await deleteFile(workId).catch(() => {})
+}
+
+/** A PDF opens in a new tab. Browsers cannot show slides, so those download. */
+export async function openWork(work: WorkSample): Promise<void> {
+  const file = await getFile(work.id).catch(() => undefined)
+  if (!file) throw new Error('That file is not on this device any more.')
+  // The type is set from our own check, never from the uploaded file.
+  const url = URL.createObjectURL(new Blob([file], { type: work.kind === 'pdf' ? 'application/pdf' : 'application/octet-stream' }))
+  const link = document.createElement('a')
+  link.href = url
+  if (work.kind === 'pdf') link.target = '_blank'
+  else link.download = work.fileName
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
 
 export function markRead(userId: string): void {
   if (!read().notifications.some((n) => n.userId === userId && !n.read)) return

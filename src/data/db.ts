@@ -1,8 +1,9 @@
 /**
- * STORAGE: the only file that knows where data lives.
+ * STORAGE: the only file that knows where data lives (uploaded files are next door, in files.ts).
  * To move to a real backend, replace read() and write() here; nothing else changes.
  */
 import type { Database } from '../domain/types'
+import { clearFiles } from './files'
 import { createSeed, SEED_VERSION } from './seed'
 
 const DB_KEY = 'hunar.db'
@@ -46,6 +47,7 @@ export function subscribe(listener: () => void): () => void {
 
 export function resetDemo(): void {
   write(() => createSeed())
+  void clearFiles().catch(() => {})
 }
 
 // The signed-in user is kept per browser tab, so two tabs can be two different students.

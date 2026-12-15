@@ -13,6 +13,7 @@ import { SwapTicket } from '../ui/SwapTicket'
 import { Tile } from '../ui/Tile'
 import { attempt, toast } from '../ui/toast'
 import { useApp, useTitle } from '../ui/useApp'
+import { WorkCard } from '../ui/WorkCard'
 import { statusLine } from './Exchanges'
 
 const STEPS: { status: ExchangeStatus; label: string }[] = [
@@ -73,6 +74,7 @@ export function ExchangeDetail() {
         {agreed && (
           <div className="min-w-0 space-y-6">
             {agreed && <SessionCard key={x.session?.at} x={x} me={me} />}
+            <WorkCard x={x} me={me} partners={partners} />
             {x.status === 'completed' && partners.map((p) => <ReviewCard key={p.id} x={x} me={me} partner={p} />)}
             {agreed && <PlanCard x={x} me={me} />}
           </div>

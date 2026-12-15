@@ -74,6 +74,20 @@ export interface LearningPlan {
   source: 'ai' | 'offline'
 }
 
+export type WorkKind = 'pdf' | 'slides'
+
+/** A file a student shares to show what they can do. The file itself is stored apart, under the same id. */
+export interface WorkSample {
+  id: string
+  byId: string
+  title: string
+  fileName: string
+  kind: WorkKind
+  /** Bytes */
+  size: number
+  at: string
+}
+
 export interface Exchange {
   id: string
   initiatorId: string
@@ -85,6 +99,8 @@ export interface Exchange {
   session?: Session
   plan?: LearningPlan
   reviews: Review[]
+  /** Files shared once the swap is accepted */
+  work?: WorkSample[]
   createdAt: string
   updatedAt: string
 }
