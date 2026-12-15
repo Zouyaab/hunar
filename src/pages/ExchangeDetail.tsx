@@ -34,10 +34,10 @@ export function ExchangeDetail() {
   const agreed = isActive(x) || x.status === 'completed'
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <Link to="/exchanges" className="inline-flex min-h-11 items-center font-semibold text-muted hover:text-ink">Back to my exchanges</Link>
-        <h1 className="text-4xl tracking-[-0.035em] sm:text-5xl">{isChain(x) ? '3-way chain' : 'Swap'} with {partners.map(firstName).join(' and ')}</h1>
+        <h1 className="text-3xl sm:text-4xl">{isChain(x) ? '3-way chain' : 'Swap'} with {partners.map(firstName).join(' and ')}</h1>
         <p className="mt-2 text-lg text-muted">{statusLine(x, me, nameOf)}</p>
       </div>
 
@@ -45,7 +45,7 @@ export function ExchangeDetail() {
         <ol className="flex" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s.status} aria-current={i === step ? 'step' : undefined} className="flex-1 text-xs font-semibold sm:text-sm">
-              <span className={`block h-2.5 ${i === 0 ? 'rounded-l-full' : ''} ${i === 3 ? 'rounded-r-full' : ''} ${i > step ? 'bg-line' : i % 2 ? 'bg-learn' : 'bg-teach'}`} />
+              <span className={`block h-2 ${i === 0 ? 'rounded-l-full' : ''} ${i === 3 ? 'rounded-r-full' : ''} ${i > step ? 'bg-line' : 'bg-brand'}`} />
               <span className={`mt-2 flex items-center gap-1 ${i <= step ? '' : 'text-muted'}`}>{(i < step || x.status === 'completed') && <Check className="hidden size-4 sm:block" aria-hidden />}{s.label}</span>
             </li>
           ))}
@@ -55,10 +55,10 @@ export function ExchangeDetail() {
       <SwapTicket large teach={teachingLeg(x, me.id)?.skillId ?? ''} learn={learningLeg(x, me.id)?.skillId ?? ''} />
 
       {x.status === 'completed' && (
-        <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-ink p-5 text-bg sm:p-7">
+        <section className="flex flex-wrap items-center gap-5 rounded-xl bg-linear-to-r from-[#0b3b2e] to-[#12735a] p-5 text-white sm:p-7">
           <span className="flex gap-1">{x.legs.map((l, i) => <span key={l.teacherId} className="animate-set" style={{ animationDelay: `${300 + i * 200}ms` }}><Tile skillId={l.skillId} className="size-16" /></span>)}</span>
           <div className="min-w-48 flex-1"><h2 className="text-2xl">{x.legs.length} tiles added to the wall</h2><p className="mt-1 opacity-80">One for every skill taught in this swap.</p></div>
-          <Link to="/community" className="inline-flex min-h-11 items-center rounded-lg bg-bg px-4 font-semibold text-ink hover:opacity-90">See the wall</Link>
+          <Link to="/community" className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-[#0b3b2e] hover:bg-white/90">See the wall</Link>
         </section>
       )}
 
@@ -69,34 +69,40 @@ export function ExchangeDetail() {
         </section>
       )}
 
-      <section className="card space-y-5 p-5 sm:p-7">
-        {x.message && <blockquote><p className="text-lg">“{x.message}”</p><footer className="mt-1 text-sm text-muted">{x.initiatorId === me.id ? 'You' : nameOf(x.initiatorId)}, {formatDate(x.createdAt)}</footer></blockquote>}
-        <ul className="space-y-3">
-          {partners.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center gap-3">
-              <Avatar student={p} />
-              <div><Link to={`/students/${p.id}`} className="font-semibold hover:underline">{p.name}</Link><p className="text-sm text-muted">{p.department}, year {p.year}</p></div>
-              {agreed && <a href={`mailto:${p.email}`} className="inline-flex min-h-11 items-center gap-2 font-medium text-learn-ink underline sm:ml-auto"><Mail className="size-4" aria-hidden />{p.email}</a>}
-            </li>
-          ))}
-        </ul>
-        {awaits(x, me.id) && (
-          <div className="flex gap-3">
-            <Button className="flex-1" onClick={() => attempt(() => acceptRequest(x.id, me.id), 'Accepted')}>Accept</Button>
-            <Button look="quiet" className="flex-1" onClick={() => attempt(() => rejectRequest(x.id, me.id), 'Request declined')}>Decline</Button>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        {agreed && (
+          <div className="min-w-0 space-y-6">
+            {agreed && <SessionCard key={x.session?.at} x={x} me={me} />}
+            {x.status === 'completed' && partners.map((p) => <ReviewCard key={p.id} x={x} me={me} partner={p} />)}
+            {agreed && <PlanCard x={x} me={me} />}
           </div>
         )}
-      </section>
-
-      {agreed && <SessionCard key={x.session?.at} x={x} me={me} />}
-      {x.status === 'completed' && partners.map((p) => <ReviewCard key={p.id} x={x} me={me} partner={p} />)}
-      {agreed && <PlanCard x={x} me={me} />}
-
-      {(isActive(x) || (x.status === 'pending' && !awaits(x, me.id))) && (
-        <Button look="danger" onClick={() => confirm('Cancel this exchange? Your partner will be told.') && attempt(() => cancelExchange(x.id, me.id), 'Exchange cancelled')}>
-          {x.status === 'pending' ? 'Withdraw request' : 'Cancel exchange'}
-        </Button>
-      )}
+        <aside className={agreed ? 'space-y-5 max-lg:order-first' : 'space-y-5 lg:col-span-2'}>
+          <section className="card space-y-5 p-5 sm:p-7">
+            {x.message && <blockquote><p className="text-lg">“{x.message}”</p><footer className="mt-1 text-sm text-muted">{x.initiatorId === me.id ? 'You' : nameOf(x.initiatorId)}, {formatDate(x.createdAt)}</footer></blockquote>}
+            <ul className="space-y-3">
+              {partners.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-3">
+                  <Avatar student={p} />
+                  <div><Link to={`/students/${p.id}`} className="font-semibold hover:underline">{p.name}</Link><p className="text-sm text-muted">{p.department}, year {p.year}</p></div>
+                  {agreed && <a href={`mailto:${p.email}`} className="inline-flex min-h-11 items-center gap-2 font-medium break-all text-brand-text underline"><Mail className="size-4" aria-hidden />{p.email}</a>}
+                </li>
+              ))}
+            </ul>
+            {awaits(x, me.id) && (
+              <div className="flex gap-3">
+                <Button className="flex-1" onClick={() => attempt(() => acceptRequest(x.id, me.id), 'Accepted')}>Accept</Button>
+                <Button look="quiet" className="flex-1" onClick={() => attempt(() => rejectRequest(x.id, me.id), 'Request declined')}>Decline</Button>
+              </div>
+            )}
+          </section>
+          {(isActive(x) || (x.status === 'pending' && !awaits(x, me.id))) && (
+            <Button look="danger" onClick={() => confirm('Cancel this exchange? Your partner will be told.') && attempt(() => cancelExchange(x.id, me.id), 'Exchange cancelled')}>
+              {x.status === 'pending' ? 'Withdraw request' : 'Cancel exchange'}
+            </Button>
+          )}
+        </aside>
+      </div>
     </div>
   )
 }
@@ -121,8 +127,8 @@ function SessionCard({ x, me }: { x: Exchange; me: Student }) {
     return (
       <section className="card p-5 sm:p-7">
         <h2 className="text-xl">Session</h2>
-        <p className="mt-3 flex items-center gap-2.5"><CalendarDays className="size-5 shrink-0 text-learn" aria-hidden />{formatDateTime(x.session.at)}, {x.session.minutes} minutes</p>
-        <p className="mt-2 flex items-center gap-2.5 break-all"><Icon className="size-5 shrink-0 text-learn" aria-hidden />{x.session.place}</p>
+        <p className="mt-3 flex items-center gap-2.5"><CalendarDays className="size-5 shrink-0 text-brand-text" aria-hidden />{formatDateTime(x.session.at)}, {x.session.minutes} minutes</p>
+        <p className="mt-2 flex items-center gap-2.5 break-all"><Icon className="size-5 shrink-0 text-brand-text" aria-hidden />{x.session.place}</p>
         {x.status === 'scheduled' && (
           <div className="mt-5 flex flex-wrap gap-3">
             <Button onClick={() => attempt(() => completeExchange(x.id, me.id), 'Nice work. Leave a review for your partner.')}>We did it, mark completed</Button>
@@ -209,7 +215,7 @@ function ReviewCard({ x, me, partner }: { x: Exchange; me: Student; partner: Stu
           <h2 className="text-xl">How was it with {firstName(partner)}?</h2>
           <div role="radiogroup" aria-label="Rating" className="flex">
             {[1, 2, 3, 4, 5].map((n) => (
-              <label key={n} className="grid size-11 cursor-pointer place-items-center rounded-lg has-focus-visible:outline-3 has-focus-visible:outline-learn">
+              <label key={n} className="grid size-11 cursor-pointer place-items-center rounded-lg has-focus-visible:outline-3 has-focus-visible:outline-brand">
                 <input type="radio" name={`rating-${partner.id}`} className="sr-only" checked={rating === n} onChange={() => setRating(n)} aria-label={`${n} out of 5`} />
                 <Star className={`size-8 transition ${n <= rating ? 'fill-teach text-teach' : 'text-muted'}`} aria-hidden />
               </label>

@@ -1,8 +1,9 @@
 import { ArrowLeftRight, Bell, ChartColumn, LogOut, Moon, RotateCcw, Search, Sparkles, Sun, UserRound, Users } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { resetDemo, setUserId } from '../data/db'
 import { markRead } from '../data/services'
+import { CATEGORIES } from '../domain/catalog'
 import { awaits } from '../domain/exchange'
 import type { Student } from '../domain/types'
 import { Avatar, ButtonLink, formatDate } from './kit'
@@ -19,7 +20,6 @@ const NAV = [
 export function Layout() {
   const { db, me } = useApp()
   const { pathname } = useLocation()
-  const live = useAiLive()
   const waiting = me ? db.exchanges.filter((x) => awaits(x, me.id)).length : 0
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -28,20 +28,21 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <a href="#main" className="sr-only z-50 rounded-lg bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-bg">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
-          <Link to="/" className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight" aria-label="Hunar home">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
+        <div className={`${page} flex h-16 items-center gap-6 lg:h-19`}>
+          <Link to="/" className="flex items-center gap-2 font-logo text-2xl font-extrabold tracking-tight" aria-label="Hunar home">
             <img src="/logo.svg" alt="" className="size-8" /> Hunar
           </Link>
-          <nav aria-label="Main" className="ml-8 hidden gap-2 md:flex">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `relative flex h-16 items-center px-3 font-semibold transition ${isActive ? 'nav-on text-ink' : 'text-muted hover:text-ink'}`}>
-                {n.label}
-                {n.to === '/exchanges' && waiting > 0 && <Count n={waiting} />}
-              </NavLink>
-            ))}
-          </nav>
+          <SearchBar className="hidden flex-1 lg:flex" />
           <div className="ml-auto flex items-center gap-1">
+            <nav aria-label="Main" className="mr-2 hidden lg:flex">
+              {NAV.slice(1).map((n) => (
+                <NavLink key={n.to} to={n.to} className={({ isActive }) => `flex min-h-11 items-center px-3 font-semibold transition hover:text-brand-text ${isActive ? 'text-brand-text' : 'text-muted'}`}>
+                  {n.label}
+                  {n.to === '/exchanges' && waiting > 0 && <Count n={waiting} />}
+                </NavLink>
+              ))}
+            </nav>
             <ThemeButton />
             {me ? (
               <>
@@ -50,7 +51,7 @@ export function Layout() {
               </>
             ) : (
               <>
-                <Menu label="Try a demo student" className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-sunken" trigger={<><Users className="size-5" aria-hidden /><span className="hidden lg:inline">Demo students</span></>}>
+                <Menu label="Try a demo student" trigger={<Users className="size-5" aria-hidden />}>
                   {(close) => <DemoUsers close={close} />}
                 </Menu>
                 <ButtonLink to="/join" className="ml-1">Join</ButtonLink>
@@ -59,32 +60,105 @@ export function Layout() {
           </div>
         </div>
       </header>
+      <div className={`${page} pt-3 lg:hidden`}><SearchBar className="flex" /></div>
+      <CategoryBar />
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10"><Outlet /></main>
+      {/* The dashboard sits on grey, so that its white panels stand out. */}
+      <main id="main" className={`flex-1 ${pathname.startsWith('/exchanges') ? 'bg-sunken' : ''}`}><div className={`${page} py-8`}><Outlet /></div></main>
 
-      <footer className="pb-20 md:pb-0">
-        <div aria-hidden className="relative h-2 bg-half-teach"><span className="joint absolute inset-0 bg-half-learn" /></div>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-muted">
-          <p><b className="font-display text-ink">Hunar</b> means skill, or craft, in Urdu. No money, ever.</p>
-          <p className="flex items-center gap-1.5"><Sparkles className="size-4" aria-hidden />{live === null ? 'Checking AI' : live ? 'Claude AI is on' : 'AI offline mode'}</p>
-        </div>
-      </footer>
+      <Footer />
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {NAV.map(({ to, short, icon: Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-semibold ${isActive ? 'text-ink' : 'text-muted'}`}>
-            {({ isActive }) => (
-              <>
-                <span className={`rounded-full px-4 py-1 ${isActive ? 'bg-teach-soft text-teach-ink' : ''}`}><Icon className="size-5" aria-hidden /></span>
-                {short}
-                {to === '/exchanges' && waiting > 0 && <span className="absolute top-1 left-1/2 ml-1"><Count n={waiting} /></span>}
-              </>
-            )}
+          <NavLink key={to} to={to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-1 border-t-3 pt-2 pb-2 text-xs font-semibold ${isActive ? 'border-brand text-brand-text' : 'border-transparent text-muted'}`}>
+            <Icon className="size-5.5" aria-hidden />
+            {short}
+            {to === '/exchanges' && waiting > 0 && <span className="absolute top-0.5 left-1/2 ml-1"><Count n={waiting} /></span>}
           </NavLink>
         ))}
       </nav>
       <Toaster />
     </div>
+  )
+}
+
+const page = 'mx-auto w-full max-w-[78rem] px-4 sm:px-6'
+
+/** One search for the whole app. On the marketplace it filters as you type; elsewhere it takes you there. */
+function SearchBar({ className }: { className: string }) {
+  const { pathname } = useLocation()
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const [draft, setDraft] = useState('')
+  const onMarket = pathname === '/market'
+  const text = onMarket ? (params.get('q') ?? '') : draft
+
+  const change = (value: string) => {
+    if (!onMarket) return setDraft(value)
+    setParams((old) => {
+      const next = new URLSearchParams(old)
+      if (value) next.set('q', value)
+      else next.delete('q')
+      return next
+    }, { replace: true })
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (onMarket) return
+    navigate(draft.trim() ? `/market?q=${encodeURIComponent(draft.trim())}` : '/market')
+    setDraft('')
+  }
+  return (
+    <form role="search" onSubmit={submit} className={className}>
+      <input type="search" aria-label="Search skills, students or departments" placeholder="What do you want to learn today?" value={text} onChange={(e) => change(e.target.value)} className="control h-11 min-w-0 flex-1 rounded-r-none! border-r-0! py-0!" />
+      <button type="submit" aria-label="Search" className="grid h-11 w-13 shrink-0 place-items-center rounded-r-lg bg-ink text-bg hover:opacity-90"><Search className="size-5" /></button>
+    </form>
+  )
+}
+
+function CategoryBar() {
+  const { pathname } = useLocation()
+  const [params] = useSearchParams()
+  const current = pathname === '/market' ? (params.get('category') ?? '') : null
+  return (
+    <nav aria-label="Categories" className="border-b border-line bg-surface">
+      <ul className={`${page} scroll-row flex gap-6 lg:justify-between`}>
+        {[{ id: '', name: 'All students' }, ...CATEGORIES].map(({ id, name }) => (
+          <li key={id} className="shrink-0">
+            <Link to={id ? `/market?category=${id}` : '/market'} aria-current={current === id ? 'page' : undefined} className={`flex min-h-11 items-center border-b-3 pt-0.5 transition hover:border-brand hover:text-ink ${current === id ? 'border-brand font-semibold text-ink' : 'border-transparent text-muted'}`}>{name}</Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+function Footer() {
+  const { me } = useApp()
+  const live = useAiLive()
+  const columns = [
+    { title: 'Categories', links: CATEGORIES.slice(0, 4).map((c) => ({ to: `/market?category=${c.id}`, label: c.name })) },
+    { title: 'More categories', links: CATEGORIES.slice(4).map((c) => ({ to: `/market?category=${c.id}`, label: c.name })) },
+    { title: 'Explore', links: NAV.map((n) => ({ to: n.to, label: n.label })) },
+    { title: 'Your account', links: me ? [{ to: `/students/${me.id}`, label: 'My profile' }, { to: '/profile', label: 'Edit my skills' }] : [{ to: '/join', label: 'Join Hunar' }] },
+  ]
+  return (
+    <footer className="border-t border-line bg-surface pb-20 lg:pb-0">
+      <div className={`${page} grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-4`}>
+        {columns.map((c) => (
+          <div key={c.title}>
+            <h2 className="mb-2 text-base">{c.title}</h2>
+            <ul>{c.links.map((l) => <li key={l.to}><Link to={l.to} className="inline-flex min-h-9 items-center text-muted hover:text-ink hover:underline">{l.label}</Link></li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div className={page}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-muted">
+          <p className="flex flex-wrap items-center gap-x-3"><b className="font-logo text-xl text-ink">Hunar</b> Means skill, or craft, in Urdu. No money, ever.</p>
+          <p className="flex items-center gap-1.5"><Sparkles className="size-4" aria-hidden />{live === null ? 'Checking AI' : live ? 'Claude AI is on' : 'AI offline mode'}</p>
+        </div>
+      </div>
+    </footer>
   )
 }
 

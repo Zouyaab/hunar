@@ -15,8 +15,8 @@ export const CATEGORY_ICON: Record<CategoryId, LucideIcon> = {
 }
 
 const BUTTON = {
-  primary: 'bg-ink text-bg hover:opacity-90',
-  quiet: 'bg-sunken text-ink hover:bg-line',
+  primary: 'bg-brand text-brand-ink hover:opacity-90',
+  quiet: 'border border-muted/50 bg-surface text-ink hover:bg-sunken',
   danger: 'bg-alert-soft text-alert hover:opacity-85',
 } as const
 type Look = keyof typeof BUTTON
@@ -133,7 +133,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-line px-6 py-14 text-center">
+    <div className="rounded-xl border border-line bg-surface px-6 py-14 text-center">
       <span aria-hidden className="mb-5 inline-flex gap-1"><Tile skillId="graphic-design" className="size-12" /><span className="size-12 rounded-md border-2 border-dashed border-muted/50" /></span>
       <h2 className="text-2xl">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-muted">{children}</p>
@@ -182,8 +182,8 @@ export function PageHead({ title, children, action }: { title: string; children?
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <h1 className="text-4xl tracking-[-0.035em] sm:text-5xl">{title}</h1>
-        {children && <p className="mt-2 text-lg text-muted">{children}</p>}
+        <h1 className="text-3xl sm:text-4xl">{title}</h1>
+        {children && <p className="mt-1.5 text-lg text-muted">{children}</p>}
       </div>
       {action}
     </div>

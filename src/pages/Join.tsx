@@ -48,7 +48,7 @@ export function Join() {
     <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1.1fr_1fr]">
       <form onSubmit={submit} noValidate className="card space-y-5 self-start p-6 sm:p-8">
         <SwapTicket teach={state?.teach ?? 'graphic-design'} learn={state?.learn ?? 'python'} teachLabel={state?.teach ? 'You teach' : 'Someone teaches'} learnLabel={state?.learn ? 'You learn' : 'and learns'} />
-        <h1 className="text-4xl tracking-[-0.035em]">{isNew ? 'Join Hunar' : 'Log in'}</h1>
+        <h1 className="text-3xl">{isNew ? 'Join Hunar' : 'Log in'}</h1>
         {isNew && <Field label="Name" error={errors.name}><input className="control" autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={Boolean(errors.name)} /></Field>}
         <Field label="Email" error={errors.email} hint="Partners see this only after you both accept a swap."><input className="control" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={Boolean(errors.email)} /></Field>
         <Button type="submit" className="w-full">{isNew ? 'Create profile' : 'Log in'}</Button>
@@ -63,7 +63,7 @@ export function Join() {
         <p className="mt-1 mb-4 text-muted">Ayesha and Bilal are the perfect swap from the challenge brief.</p>
         <div className="grid gap-2">
           {db.students.slice(0, 6).map((s) => (
-            <button key={s.id} type="button" onClick={() => setUserId(s.id)} className="card flex items-center gap-3 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md">
+            <button key={s.id} type="button" onClick={() => setUserId(s.id)} className="card flex items-center gap-3 p-3 text-left transition hover:shadow-lg">
               <Avatar student={s} size={40} />
               <span><span className="block font-semibold">{s.name}</span><span className="text-sm text-muted">{s.department}</span></span>
             </button>

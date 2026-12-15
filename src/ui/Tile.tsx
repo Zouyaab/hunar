@@ -42,13 +42,36 @@ export function Tile({ skillId, className = 'size-12' }: { skillId: string; clas
   )
 }
 
-/** The top of a student's card: one bright block for each skill they teach or want. */
-export function SkillStrip({ skillIds, className = 'h-16', icon = 'size-7' }: { skillIds: string[]; className?: string; icon?: string }) {
+/** Bold colours for the covers: a background that white text can sit on, and a bright accent. */
+const COVER: Record<CategoryId, { ground: string; accent: string }> = {
+  tech: { ground: '#2f3bd6', accent: '#ff5c8a' }, design: { ground: '#7b3fe4', accent: '#ffc233' }, media: { ground: '#c2255c', accent: '#ffd43b' },
+  business: { ground: '#c2410c', accent: '#ffe066' }, language: { ground: '#0b7a75', accent: '#8ce99a' }, music: { ground: '#a61e9c', accent: '#74c0fc' },
+  academic: { ground: '#1864ab', accent: '#ffd43b' }, life: { ground: '#237a34', accent: '#ffe066' },
+}
+
+/**
+ * The picture for a skill, drawn in code. All sizes are in cqw (1% of the cover's own width),
+ * so the same cover works as a small thumbnail and as a large picture.
+ */
+export function SkillCover({ skillId, name, label, also, className = 'aspect-[16/10]' }: {
+  skillId: string
+  name: string
+  label: string
+  /** A second skill, shown as a small tile beside the main one. */
+  also?: string
+  className?: string
+}) {
+  const { ground, accent } = COVER[BASE_SKILLS.find((s) => s.id === skillId)?.category ?? 'academic']
   return (
-    <div aria-hidden className={`flex overflow-hidden bg-sunken ${className}`}>
-      {skillIds.map((id) => (
-        <span key={id} className="grid flex-1 place-items-center text-[#1b1f3a]" style={{ background: lookOf(id).colour }}><SkillIcon skillId={id} className={icon} /></span>
-      ))}
-    </div>
+    <span aria-hidden className={`@container relative isolate block overflow-hidden text-white ${className}`} style={{ background: ground }}>
+      <span className="absolute -top-[30%] -left-[14%] -z-10 aspect-square w-[46%] rounded-full border-[3cqw] border-white/10" />
+      <span className="absolute -right-[10%] -bottom-[26%] -z-10 aspect-square w-[52%] rounded-full" style={{ background: accent }} />
+      <span className="absolute top-[11%] left-[7%] max-w-[64%] text-left">
+        <span className="block text-[4.8cqw] font-medium">{label}</span>
+        <span className="mt-[1cqw] block text-[9cqw] leading-[1.04] font-extrabold tracking-tight">{name}</span>
+      </span>
+      {also && <span className="absolute right-[37%] bottom-[9%] w-[15%] -rotate-8"><Tile skillId={also} className="block w-full drop-shadow-lg" /></span>}
+      <span className="absolute right-[8%] bottom-[12%] grid aspect-square w-[27%] rotate-6 place-items-center rounded-[5cqw] bg-white text-[#1b1f3a] shadow-2xl"><SkillIcon skillId={skillId} className="size-[58%]" /></span>
+    </span>
   )
 }

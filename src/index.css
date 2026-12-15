@@ -1,36 +1,37 @@
 @import 'tailwindcss';
 
-/* One colour rule for the whole app: marigold = teach, peacock teal = learn. */
+/* Neutral greys with one green for every action. In a swap, amber = teach and teal = learn. */
 :root {
-  --bg: #f6faf9;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --sunken: #e9f1ee;
-  --ink: #0f2622;
-  --muted: #4c625b;
-  --line: #d0dcd7;
+  --sunken: #f5f5f5;
+  --ink: #26282b;
+  --muted: #62646a;
+  --line: #dfe1e4;
+  --brand: #0d8459;
+  --brand-ink: #ffffff;
+  --brand-text: #0b7650;
   --teach: #d98a00;
-  --teach-soft: #fff0bf;
+  --teach-soft: #fff3d6;
   --teach-ink: #6b4300;
   --teach-strong: #b06900;
   --learn: #00897b;
-  --learn-soft: #c9f7ee;
+  --learn-soft: #dcf5ef;
   --learn-ink: #00524a;
   --alert: #b8174f;
   --alert-soft: #fbe1ea;
-  /* The two halves of the landing page. */
-  --half-teach: #ffbe2e;
-  --half-teach-ink: #2a1a00;
-  --half-learn: #55dfc9;
-  --half-learn-ink: #00302b;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #0b1715;
-  --surface: #12231f;
-  --sunken: #1b322c;
-  --ink: #e8f1ee;
-  --muted: #a0b5ae;
-  --line: #2c4a42;
+  --bg: #151618;
+  --surface: #1d1f21;
+  --sunken: #26292c;
+  --ink: #eff0f1;
+  --muted: #a9abb0;
+  --line: #3a3d41;
+  --brand: #2fcf8b;
+  --brand-ink: #06251a;
+  --brand-text: #4fdda0;
   --teach: #c98500;
   --teach-soft: #3a2a08;
   --teach-ink: #ffd68a;
@@ -40,9 +41,6 @@
   --learn-ink: #8fe3d8;
   --alert: #ff7ba6;
   --alert-soft: #43182a;
-  --half-teach: #f5ae1b;
-  --half-teach-ink: #1c1100;
-  --half-learn: #3fcab4;
   color-scheme: dark;
 }
 
@@ -63,11 +61,16 @@
   --color-alert: var(--alert);
   --color-alert-soft: var(--alert-soft);
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
-  --color-half-teach: var(--half-teach);
-  --color-half-teach-ink: var(--half-teach-ink);
-  --color-half-learn: var(--half-learn);
-  --color-half-learn-ink: var(--half-learn-ink);
+  --font-display: 'Figtree Variable', system-ui, sans-serif;
+  --font-logo: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-text: var(--brand-text);
+  /* Small corners everywhere. */
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-from-left: from-left 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
   --animate-from-right: from-right 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
@@ -119,8 +122,8 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.12;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
     text-wrap: balance;
   }
   p {
@@ -135,7 +138,7 @@
     cursor: not-allowed;
   }
   :focus-visible {
-    outline: 3px solid var(--learn);
+    outline: 3px solid var(--brand);
     outline-offset: 2px;
   }
   ::selection {
@@ -149,8 +152,7 @@
     @apply w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted/80;
   }
   .card {
-    @apply rounded-2xl bg-surface;
-    box-shadow: 0 1px 2px rgb(15 38 34 / 0.07);
+    @apply rounded-xl border border-line bg-surface;
   }
   /* The learn half covers the right side, with a step in the middle so the halves interlock. */
   .joint {
@@ -160,18 +162,14 @@
       calc(50% - var(--step)) 50%, calc(50% + var(--step)) 50%
     );
   }
-  /* Current page: the two brand colours, joined. */
-  .nav-on::after {
-    content: '';
-    position: absolute;
-    inset: auto 0.75rem 0;
-    height: 4px;
-    border-radius: 4px 4px 0 0;
-    background: linear-gradient(90deg, var(--teach) 50%, var(--learn) 50%);
-  }
+  /* A full-width background inside the centred page. */
   .bleed {
     margin-inline: calc(50% - 50vw);
     padding-inline: calc(50vw - 50%);
+  }
+  .scroll-row {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   dialog::backdrop {
     background: rgb(5 18 15 / 0.6);

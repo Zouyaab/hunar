@@ -56,10 +56,14 @@ Open two tabs as two different students to watch requests arrive live. **Reset d
 
 Learning from a friend should feel bright and easy, so every skill is a colourful tile that you can recognise at a glance.
 
-![Marketplace, where each card shows that student's skills as coloured tiles](docs/market.jpg)
+The screens follow the layout people already know from online marketplaces: one search in the header, a category bar, picture cards, a detail page with a panel beside it, and a dashboard with a profile sidebar. It is built from scratch, with no template and no stock images.
 
-- **Every skill has its own tile.** The category picks the colour and the skill picks the icon, both in [`src/ui/Tile.tsx`](src/ui/Tile.tsx). The skill's name is always written beside it, so nothing depends on colour alone.
-- **A swap is two halves that lock together**, with the same stepped joint as the logo. The landing page is one large working swap.
+![Marketplace, where each card shows the main skill as a picture](docs/market.jpg)
+
+![Student profile, with the swap panel beside it](docs/profile.jpg)
+
+- **Every skill has its own tile.** The category picks the colour and the skill picks the icon, both in [`src/ui/Tile.tsx`](src/ui/Tile.tsx). The skill's name is always written beside it, so nothing depends on colour alone. The pictures on the cards are drawn in code too, by `SkillCover`.
+- **A swap is two halves that lock together**, with the same stepped joint as the logo. You can try one on the home page before you join.
 - **Every finished swap adds its tiles to the community wall.** Each profile has its own wall too.
 - In a swap, yellow always means *teach* and teal always means *learn*. Students are round, skills are square.
 

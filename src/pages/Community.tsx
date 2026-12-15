@@ -30,11 +30,15 @@ export function Community() {
 
   return (
     <>
-      <PageHead title="The wall">Every skill taught in a finished swap adds one tile. This is what students here have taught each other so far.</PageHead>
-      <TileWall exchanges={completed} slots={24} />
-      <dl className="my-12 grid grid-cols-2 gap-8 lg:grid-cols-4">
-        {stats.map((s) => <div key={s.label} className="flex flex-col-reverse justify-end"><dt className="mt-2 text-muted">{s.label}</dt><dd className="font-display text-6xl leading-none font-extrabold tracking-[-0.04em] sm:text-7xl">{Math.round(s.value * 10) / 10}</dd></div>)}
+      <PageHead title="Community">What students here have taught each other so far.</PageHead>
+      <dl className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((s) => <div key={s.label} className="card p-5 sm:p-6"><dt className="text-muted">{s.label}</dt><dd className="mt-3 text-4xl leading-none font-extrabold sm:text-5xl">{Math.round(s.value * 10) / 10}</dd></div>)}
       </dl>
+      <section className="card mb-6 p-5 sm:p-7">
+        <h2 className="text-xl">The wall</h2>
+        <p className="mt-1 mb-5 text-muted">Every skill taught in a finished swap adds one tile.</p>
+        <TileWall exchanges={completed} slots={12} />
+      </section>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <section className="card p-5 sm:p-7">
