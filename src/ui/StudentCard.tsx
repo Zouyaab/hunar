@@ -1,5 +1,7 @@
+import { Clock } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { LEVELS, SLOTS } from '../domain/catalog'
 import { matchStudents, MATCH_LABEL, type MatchKind } from '../domain/matching'
 import { reputationOf } from '../domain/reputation'
 import type { Student } from '../domain/types'
@@ -29,13 +31,13 @@ export function StudentHead({ student }: { student: Student }) {
 }
 
 /** Opens the request dialog, or the join page for visitors. */
-export function RequestButton({ partner, className }: { partner: Student; className?: string }) {
+export function RequestButton({ partner, className, look }: { partner: Student; className?: string; look?: 'primary' | 'quiet' }) {
   const { me } = useApp()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button className={className} onClick={() => (me ? setOpen(true) : navigate('/join', { state: { from: `/students/${partner.id}` } }))}>Request swap</Button>
+      <Button look={look} className={className} onClick={() => (me ? setOpen(true) : navigate('/join', { state: { from: `/students/${partner.id}` } }))}>Request swap</Button>
       {open && me && <RequestDialog me={me} partner={partner} onClose={() => setOpen(false)} />}
     </>
   )
@@ -54,7 +56,7 @@ export function StudentCard({ student }: { student: Student }) {
   const other = student.offers.find((o) => o.skillId !== main?.skillId)
   const topRated = badges.includes('top-rated')
   return (
-    <article className="card group relative flex h-full flex-col overflow-hidden transition hover:shadow-lg">
+    <article className="@container card group relative flex h-full flex-col overflow-hidden transition hover:shadow-lg">
       {main && <SkillCover skillId={main.skillId} name={skillName(main.skillId)} label="I can teach" also={other?.skillId} />}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center gap-2.5">
@@ -69,12 +71,40 @@ export function StudentCard({ student }: { student: Student }) {
         <p className="mt-1.5 mb-2 text-sm text-muted">Wants {joinNames(student.wants.map((w) => skillName(w.skillId)))}</p>
         <div className="mt-auto"><Stars rating={rating} count={reviews.length} /></div>
       </div>
-      <div className="flex min-h-15 items-center justify-between gap-2 border-t border-line px-4 py-2">
+      <div className="flex min-h-15 items-center justify-between gap-2 border-t border-line px-3 py-2 @[14rem]:px-4">
         {match ? (
-          <p className="leading-tight"><span className="block text-xs text-muted">{MATCH_LABEL[match.kind]}</span><span className="text-lg font-bold">{match.score}<span className="text-sm font-normal text-muted"> of 100</span></span></p>
+          <p className="min-w-0 leading-tight"><span className="hidden text-xs text-muted @[14rem]:block">{MATCH_LABEL[match.kind]}</span><span className="text-lg font-bold whitespace-nowrap">{match.score}<span className="text-sm font-normal text-muted"> of 100</span></span></p>
         ) : <span />}
         {me?.id !== student.id && <RequestButton partner={student} className="relative z-1 shrink-0 px-3! text-sm" />}
       </div>
+    </article>
+  )
+}
+
+/** The card on the landing page, for visitors: the skill is the title, then who teaches it and what they want back. */
+export function IntroCard({ student }: { student: Student }) {
+  const { db, skillName } = useApp()
+  const { rating, reviews, badges } = reputationOf(student, db.exchanges)
+  const [main, other] = student.offers
+  const times = SLOTS.filter((s) => student.availability.includes(s.id))
+  const pill = 'rounded-full px-2.5 py-1 text-xs font-bold'
+  return (
+    <article className="group relative flex h-full flex-col">
+      {main && <SkillCover skillId={main.skillId} name={skillName(main.skillId)} label="I can teach" also={other?.skillId} className="aspect-[16/9.5] rounded-xl transition group-hover:shadow-xl" />}
+      <p className="mt-3 flex flex-wrap gap-1.5">
+        {main && <span className={`${pill} bg-sunken`}>{LEVELS[main.level]}</span>}
+        {badges.includes('top-rated') && <span className={`${pill} bg-[#ffc04d] text-[#3d2600]`}>Top rated</span>}
+      </p>
+      {/* The link covers the whole card; the button below sits above it. */}
+      <h3 className="mt-2.5 text-lg leading-snug group-hover:text-brand-text"><Link to={`/students/${student.id}`} className="after:absolute after:inset-0">{joinNames(student.offers.map((o) => skillName(o.skillId)))}<span className="sr-only">, taught by {student.name}</span></Link></h3>
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <Stars rating={rating} count={reviews.length} />
+        {times[0] && <span className="inline-flex items-center gap-1"><Clock className="size-4 text-brand-text" aria-hidden />{times[0].name}{times.length > 1 && ` +${times.length - 1}`}</span>}
+      </p>
+      <p className="mt-3 flex items-center gap-2 font-semibold"><Avatar student={student} size={28} />by {student.name}</p>
+      <p className="mt-1.5 line-clamp-3 text-sm text-muted">{student.bio}</p>
+      <p className="mt-2.5 mb-4 text-sm">Wants <b>{joinNames(student.wants.map((w) => skillName(w.skillId)))}</b></p>
+      <RequestButton partner={student} look="quiet" className="relative z-1 mt-auto self-start px-3! text-sm" />
     </article>
   )
 }

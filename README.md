@@ -4,7 +4,7 @@
 
 Built during the AIRICE'26 Vibe Coding Challenge, Air University Karachi.
 
-![Landing page with a live swap finder](docs/landing.jpg)
+![Landing page with a large search and skill categories](docs/landing.jpg)
 
 ## Run it
 
@@ -56,14 +56,16 @@ Open two tabs as two different students to watch requests arrive live. **Reset d
 
 Learning from a friend should feel bright and easy, so every skill is a colourful tile that you can recognise at a glance.
 
-The screens follow the layout people already know from online marketplaces: one search in the header, a category bar, picture cards, a detail page with a panel beside it, and a dashboard with a profile sidebar. It is built from scratch, with no template and no stock images.
+The screens follow the layout people already know from online marketplaces: a landing page with a large search for visitors, a home page with rows of matches for signed-in students, picture cards, a detail page with a panel beside it, and a dashboard with a profile sidebar. It is built from scratch, with no template and no stock images.
+
+![Home page for a signed-in student, with the best matches first](docs/home.jpg)
 
 ![Marketplace, where each card shows the main skill as a picture](docs/market.jpg)
 
 ![Student profile, with the swap panel beside it](docs/profile.jpg)
 
 - **Every skill has its own tile.** The category picks the colour and the skill picks the icon, both in [`src/ui/Tile.tsx`](src/ui/Tile.tsx). The skill's name is always written beside it, so nothing depends on colour alone. The pictures on the cards are drawn in code too, by `SkillCover`.
-- **A swap is two halves that lock together**, with the same stepped joint as the logo. You can try one on the home page before you join.
+- **A swap is two halves that lock together**, with the same stepped joint as the logo. Visitors can try the matching on the landing page before they join.
 - **Every finished swap adds its tiles to the community wall.** Each profile has its own wall too.
 - In a swap, yellow always means *teach* and teal always means *learn*. Students are round, skills are square.
 

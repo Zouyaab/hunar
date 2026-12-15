@@ -1,18 +1,14 @@
 /** Small building blocks used on every screen. */
 import {
-  Award, BookOpen, Camera, Code, Crown, Dumbbell, Languages, Link2, Megaphone, Music, Palette, Sparkles, Star, Trophy, X, Zap, type LucideIcon,
+  Award, Crown, Languages, Link2, Sparkles, Star, Trophy, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 import type { Source } from '../ai/client'
 import { LEVELS } from '../domain/catalog'
 import { BADGES, type BadgeId } from '../domain/reputation'
-import type { CategoryId, Level, SkillEntry, Student } from '../domain/types'
+import type { Level, SkillEntry, Student } from '../domain/types'
 import { Tile } from './Tile'
-
-export const CATEGORY_ICON: Record<CategoryId, LucideIcon> = {
-  tech: Code, design: Palette, media: Camera, business: Megaphone, language: Languages, music: Music, academic: BookOpen, life: Dumbbell,
-}
 
 const BUTTON = {
   primary: 'bg-brand text-brand-ink hover:opacity-90',

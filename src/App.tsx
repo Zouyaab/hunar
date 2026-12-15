@@ -5,7 +5,7 @@ import { EditProfile } from './pages/EditProfile'
 import { ExchangeDetail } from './pages/ExchangeDetail'
 import { Exchanges } from './pages/Exchanges'
 import { Join } from './pages/Join'
-import { Landing } from './pages/Landing'
+import { Home } from './pages/Home'
 import { Market } from './pages/Market'
 import { Matches } from './pages/Matches'
 import { StudentProfile } from './pages/StudentProfile'
@@ -24,7 +24,7 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Landing />} />
+        <Route index element={<Home />} />
         <Route path="join" element={<Join />} />
         <Route path="market" element={<Market />} />
         <Route path="students/:id" element={<StudentProfile />} />

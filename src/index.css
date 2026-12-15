@@ -22,7 +22,8 @@
   --alert-soft: #fbe1ea;
   color-scheme: light;
 }
-:root[data-theme='dark'] {
+/* On <html> this is dark mode. The home page header also uses it, to sit on the dark hero. */
+[data-theme='dark'] {
   --bg: #151618;
   --surface: #1d1f21;
   --sunken: #26292c;

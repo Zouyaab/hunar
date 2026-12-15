@@ -1,5 +1,5 @@
 import { ArrowLeftRight, Bell, ChartColumn, LogOut, Moon, RotateCcw, Search, Sparkles, Sun, UserRound, Users } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { resetDemo, setUserId } from '../data/db'
 import { markRead } from '../data/services'
@@ -7,6 +7,7 @@ import { CATEGORIES } from '../domain/catalog'
 import { awaits } from '../domain/exchange'
 import type { Student } from '../domain/types'
 import { Avatar, ButtonLink, formatDate } from './kit'
+import { SearchBar } from './SearchBar'
 import { toast, Toaster } from './toast'
 import { useAiLive, useApp } from './useApp'
 
@@ -20,6 +21,8 @@ const NAV = [
 export function Layout() {
   const { db, me } = useApp()
   const { pathname } = useLocation()
+  // Visitors start on the landing page, which has its own large search and category tabs.
+  const landing = pathname === '/' && !me
   const waiting = me ? db.exchanges.filter((x) => awaits(x, me.id)).length : 0
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -28,12 +31,13 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <a href="#main" className="sr-only z-50 rounded-lg bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
+      {landing && <TopLine />}
+      <header data-theme={landing ? 'dark' : undefined} style={landing ? HERO_HEADER : undefined} className={`sticky top-0 z-30 text-ink ${landing ? 'bg-[#0b2a21]' : 'border-b border-line bg-surface'}`}>
         <div className={`${page} flex h-16 items-center gap-6 lg:h-19`}>
           <Link to="/" className="flex items-center gap-2 font-logo text-2xl font-extrabold tracking-tight" aria-label="Hunar home">
             <img src="/logo.svg" alt="" className="size-8" /> Hunar
           </Link>
-          <SearchBar className="hidden flex-1 lg:flex" />
+          {!landing && <SearchBar className="hidden flex-1 lg:flex" />}
           <div className="ml-auto flex items-center gap-1">
             <nav aria-label="Main" className="mr-2 hidden lg:flex">
               {NAV.slice(1).map((n) => (
@@ -60,13 +64,13 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <div className={`${page} pt-3 lg:hidden`}><SearchBar className="flex" /></div>
-      <CategoryBar />
+      {!landing && <div className={`${page} pt-3 lg:hidden`}><SearchBar className="flex" /></div>}
+      {!landing && <CategoryBar />}
 
       {/* The dashboard sits on grey, so that its white panels stand out. */}
       <main id="main" className={`flex-1 ${pathname.startsWith('/exchanges') ? 'bg-sunken' : ''}`}><div className={`${page} py-8`}><Outlet /></div></main>
 
-      <Footer />
+      <Footer grey={landing} />
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {NAV.map(({ to, short, icon: Icon }) => (
@@ -83,37 +87,13 @@ export function Layout() {
 }
 
 const page = 'mx-auto w-full max-w-[78rem] px-4 sm:px-6'
+const HERO_HEADER = { '--muted': '#dbe7e1' } as CSSProperties
 
-/** One search for the whole app. On the marketplace it filters as you type; elsewhere it takes you there. */
-function SearchBar({ className }: { className: string }) {
-  const { pathname } = useLocation()
-  const [params, setParams] = useSearchParams()
-  const navigate = useNavigate()
-  const [draft, setDraft] = useState('')
-  const onMarket = pathname === '/market'
-  const text = onMarket ? (params.get('q') ?? '') : draft
-
-  const change = (value: string) => {
-    if (!onMarket) return setDraft(value)
-    setParams((old) => {
-      const next = new URLSearchParams(old)
-      if (value) next.set('q', value)
-      else next.delete('q')
-      return next
-    }, { replace: true })
-  }
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (onMarket) return
-    navigate(draft.trim() ? `/market?q=${encodeURIComponent(draft.trim())}` : '/market')
-    setDraft('')
-  }
-  return (
-    <form role="search" onSubmit={submit} className={className}>
-      <input type="search" aria-label="Search skills, students or departments" placeholder="What do you want to learn today?" value={text} onChange={(e) => change(e.target.value)} className="control h-11 min-w-0 flex-1 rounded-r-none! border-r-0! py-0!" />
-      <button type="submit" aria-label="Search" className="grid h-11 w-13 shrink-0 place-items-center rounded-r-lg bg-ink text-bg hover:opacity-90"><Search className="size-5" /></button>
-    </form>
-  )
+/** The thin line above the landing page. */
+function TopLine() {
+  const { db } = useApp()
+  const skills = new Set(db.students.flatMap((s) => s.offers.map((o) => o.skillId))).size
+  return <p className="bg-black px-4 py-2.5 text-center text-sm font-semibold text-white">{db.students.length} students teach {skills} skills here. No money, ever.</p>
 }
 
 function CategoryBar() {
@@ -133,7 +113,7 @@ function CategoryBar() {
   )
 }
 
-function Footer() {
+function Footer({ grey }: { grey: boolean }) {
   const { me } = useApp()
   const live = useAiLive()
   const columns = [
@@ -143,8 +123,8 @@ function Footer() {
     { title: 'Your account', links: me ? [{ to: `/students/${me.id}`, label: 'My profile' }, { to: '/profile', label: 'Edit my skills' }] : [{ to: '/join', label: 'Join Hunar' }] },
   ]
   return (
-    <footer className="border-t border-line bg-surface pb-20 lg:pb-0">
-      <div className={`${page} grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-4`}>
+    <footer className={`border-t border-line pb-20 lg:pb-0 ${grey ? 'bg-sunken' : 'bg-surface'}`}>
+      <div className={`${page} grid grid-cols-2 gap-x-6 gap-y-8 py-12 sm:grid-cols-4`}>
         {columns.map((c) => (
           <div key={c.title}>
             <h2 className="mb-2 text-base">{c.title}</h2>
