@@ -1,9 +1,10 @@
 import { Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { CATEGORIES, LEVELS, SLOTS } from '../domain/catalog'
+import { matchStudents } from '../domain/matching'
 import { demandAndSupply } from '../domain/reputation'
 import { searchStudents, type Filters } from '../domain/search'
-import type { CategoryId, Level, SlotId } from '../domain/types'
+import type { CategoryId, Level, SlotId, Student } from '../domain/types'
 import { Button, CATEGORY_ICON, Empty, PageHead } from '../ui/kit'
 import { StudentCard } from '../ui/StudentCard'
 import { useApp, useTitle } from '../ui/useApp'
@@ -27,7 +28,9 @@ export function Market() {
       return next
     }, { replace: true })
 
-  const found = searchStudents(db.students.filter((s) => s.id !== me?.id), filters, skill)
+  // Signed-in students see their best matches first.
+  const fit = (s: Student) => (me && matchStudents(me, s)?.score) || 0
+  const found = searchStudents(db.students.filter((s) => s.id !== me?.id), filters, skill).sort((a, b) => fit(b) - fit(a))
   const filtered = Boolean(filters.text || filters.category || filters.level || filters.slot)
 
   const text = filters.text.trim().toLowerCase()

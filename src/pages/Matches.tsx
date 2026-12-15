@@ -39,7 +39,7 @@ export function Matches() {
           <section>
             <h2 className="text-2xl">3-way chains</h2>
             <p className="mt-1 mb-4 text-muted">No direct swap covers these skills, but three of you can complete a loop.</p>
-            <div className="grid gap-4 lg:grid-cols-2">{chains.map((c) => <ChainCard key={c.members.map((m) => m.id).join()} chain={c} me={me} />)}</div>
+            <div className={`grid gap-4 ${chains.length > 1 ? 'lg:grid-cols-2' : ''}`}>{chains.map((c) => <ChainCard key={c.members.map((m) => m.id).join()} chain={c} me={me} wide={chains.length === 1} />)}</div>
           </section>
         )}
         {sections.filter((s) => s.kind !== 'perfect').map((s) => <MatchSection key={s.kind} {...s} me={me} />)}
@@ -53,7 +53,7 @@ function MatchSection({ title, about, items }: { title: string; about: string; i
     <section>
       <h2 className="text-2xl">{title}</h2>
       <p className="mt-1 mb-4 text-muted">{about}</p>
-      <div className="grid gap-4 lg:grid-cols-2">{items.map((m, i) => <MatchCard key={m.student.id} match={m} index={i} />)}</div>
+      <div className={`grid gap-4 ${items.length > 1 ? 'lg:grid-cols-2' : ''}`}>{items.map((m, i) => <MatchCard key={m.student.id} match={m} index={i} />)}</div>
     </section>
   )
 }
@@ -86,16 +86,18 @@ function MatchCard({ match, index }: { match: Match; index: number }) {
   )
 }
 
-function ChainCard({ chain, me }: { chain: Chain; me: Student }) {
+function ChainCard({ chain, me, wide }: { chain: Chain; me: Student; wide: boolean }) {
   const { skillName, student } = useApp()
   const [open, setOpen] = useState(false)
   return (
-    <article className="card flex flex-col gap-4 p-5">
+    <article className={`card grid items-center gap-5 p-5 ${wide ? 'lg:grid-cols-2 lg:gap-10 lg:p-7' : ''}`}>
       <ChainDiagram legs={chain.legs} people={chain.members} skillName={skillName} meId={me.id} />
-      <ul className="space-y-1">
+      <div>
+        <ul className={`space-y-1 ${wide ? 'text-lg' : ''}`}>
         {chain.legs.map((l) => <li key={l.teacherId}><LegLine teacher={student(l.teacherId)} learner={student(l.learnerId)} skill={skillName(l.skillId)} meId={me.id} /></li>)}
       </ul>
-      <Button className="mt-auto w-full" onClick={() => setOpen(true)}>Invite both</Button>
+      <Button className="mt-5 w-full" onClick={() => setOpen(true)}>Invite both</Button>
+      </div>
       {open && <ChainDialog me={me} chain={chain} onClose={() => setOpen(false)} />}
     </article>
   )

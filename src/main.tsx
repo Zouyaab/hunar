@@ -4,12 +4,15 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
+import { ErrorScreen } from './ui/ErrorScreen'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <ErrorScreen>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ErrorScreen>
   </StrictMode>,
 )

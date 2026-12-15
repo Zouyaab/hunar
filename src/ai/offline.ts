@@ -26,13 +26,18 @@ export function firstMessage(me: Student, partner: Student, learn: string, teach
 }
 
 export function offlinePlan(legs: Leg[], skill: (id: string) => Skill | undefined): LearningPlan {
-  const when = ['Week 1, session 1', 'Week 1, session 2', 'Week 2, session 1', 'Week 2, session 2']
+  const activity = [
+    'Week 1, session 1: the teacher shows one example slowly, then the learner repeats it without help.',
+    'Week 1, session 2: the learner does a small task out loud while the teacher watches and gives hints.',
+    'Week 2, session 1: the learner picks an example they care about. The teacher reviews it and suggests two improvements.',
+    'Week 2, session 2: finish the piece together and note what to practise next.',
+  ]
   return {
     tracks: legs.map((leg) => ({
       skillId: leg.skillId,
       steps: (skill(leg.skillId)?.topics ?? GENERIC_TOPICS).map((topic, i) => ({
         title: topic,
-        detail: i === 3 ? `${when[i]}: bring everything together and show each other the result.` : `${when[i]}: 30 minutes of explanation, then 30 minutes of practice. Try one small task before the next session.`,
+        detail: activity[i],
       })),
     })),
     tip: 'Split each session in half so everyone teaches and everyone learns. End by agreeing what to practise next.',

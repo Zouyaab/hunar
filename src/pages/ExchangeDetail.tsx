@@ -43,9 +43,9 @@ export function ExchangeDetail() {
       {!closed && (
         <ol className="flex" aria-label="Progress">
           {STEPS.map((s, i) => (
-            <li key={s.status} aria-current={i === step ? 'step' : undefined} className="flex-1 text-sm font-semibold">
+            <li key={s.status} aria-current={i === step ? 'step' : undefined} className="flex-1 text-xs font-semibold sm:text-sm">
               <span className={`block h-1.5 ${i === 0 ? 'rounded-l-full' : ''} ${i === 3 ? 'rounded-r-full' : ''} ${i <= step ? 'bg-learn' : 'bg-line'}`} />
-              <span className={`mt-2 flex items-center gap-1 ${i <= step ? '' : 'text-muted'}`}>{i < step && <Check className="size-4" aria-label="Done" />}{s.label}</span>
+              <span className={`mt-2 flex items-center gap-1 ${i <= step ? '' : 'text-muted'}`}>{i < step && <Check className="hidden size-4 sm:block" aria-hidden />}{s.label}</span>
             </li>
           ))}
         </ol>
@@ -170,7 +170,7 @@ function PlanCard({ x, me }: { x: Exchange; me: Student }) {
                   <p className="mt-1.5 text-sm text-muted">For {learner?.id === me.id ? 'you' : learner && firstName(learner)}</p>
                   <ol className="mt-3 space-y-3.5">
                     {track.steps.map((s, n) => (
-                      <li key={n} className="flex gap-3"><span className="font-display text-xl leading-none font-extrabold text-muted">{n + 1}</span><span><b className="block leading-snug">{s.title}</b><span className="text-sm text-muted">{s.detail}</span></span></li>
+                      <li key={n} className="flex gap-3"><span className="w-4 shrink-0 font-display text-xl leading-none font-extrabold text-muted">{n + 1}</span><span><b className="block leading-snug">{s.title}</b><span className="text-sm text-muted">{s.detail}</span></span></li>
                     ))}
                   </ol>
                 </div>

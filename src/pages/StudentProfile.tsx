@@ -19,7 +19,7 @@ export function StudentProfile() {
   const match = me ? matchStudents(me, person) : null
   const rep = reputationOf(person, db.exchanges)
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
         <section className="card p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-5">

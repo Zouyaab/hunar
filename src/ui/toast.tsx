@@ -21,7 +21,7 @@ const subscribe = (listener: () => void) => {
 
 export function toast(text: string, tone: Toast['tone'] = 'good') {
   const id = nextId++
-  set([...toasts, { id, text, tone }])
+  set([...toasts.slice(-1), { id, text, tone }]) // never more than two at once
   setTimeout(() => set(toasts.filter((t) => t.id !== id)), 4500)
 }
 

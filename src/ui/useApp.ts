@@ -22,13 +22,11 @@ export function useApp() {
   }, [db, userId])
 }
 
-let aiStatus: Promise<boolean> | undefined
 /** null while checking, then whether live AI is available. */
 export function useAiLive(): boolean | null {
   const [live, setLive] = useState<boolean | null>(null)
   useEffect(() => {
-    aiStatus ??= isAiLive()
-    void aiStatus.then(setLive)
+    void isAiLive().then(setLive)
   }, [])
   return live
 }

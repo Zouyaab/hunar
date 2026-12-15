@@ -51,7 +51,7 @@ export function EditProfile() {
   return (
     <>
       <PageHead title={isNew ? 'Set up your profile' : 'Edit profile'}>The more specific you are, the better your matches.</PageHead>
-      <form ref={form} onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+      <form ref={form} onSubmit={submit} noValidate className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
           <section className="card space-y-5 p-5 sm:p-7">
             <h2 className="text-xl">About you</h2>
@@ -131,9 +131,9 @@ function SkillEditor({ kind, title, entries, blocked, error, onChange }: {
       <h2 className="text-xl">{title}</h2>
       <ul className="mt-4 space-y-2">
         {entries.map((e) => (
-          <li key={e.skillId} className="flex items-center gap-3">
-            <span className="min-w-0 flex-1"><SkillTag name={skillName(e.skillId)} kind={kind} /></span>
-            <select aria-label={`${kind === 'teach' ? 'Your level in' : 'Goal for'} ${skillName(e.skillId)}`} className="control w-40!" value={e.level} onChange={(ev) => onChange(entries.map((x) => (x.skillId === e.skillId ? { ...x, level: Number(ev.target.value) as Level } : x)))}>
+          <li key={e.skillId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="w-full sm:w-auto sm:flex-1"><SkillTag name={skillName(e.skillId)} kind={kind} /></span>
+            <select aria-label={`${kind === 'teach' ? 'Your level in' : 'Goal for'} ${skillName(e.skillId)}`} className="control flex-1 sm:w-44 sm:flex-none" value={e.level} onChange={(ev) => onChange(entries.map((x) => (x.skillId === e.skillId ? { ...x, level: Number(ev.target.value) as Level } : x)))}>
               {([1, 2, 3] as Level[]).map((l) => <option key={l} value={l}>{kind === 'learn' ? 'Goal: ' : ''}{LEVELS[l]}</option>)}
             </select>
             <button type="button" aria-label={`Remove ${skillName(e.skillId)}`} onClick={() => onChange(entries.filter((x) => x.skillId !== e.skillId))} className="grid size-11 place-items-center rounded-lg text-muted hover:bg-sunken hover:text-alert"><Trash2 className="size-5" /></button>

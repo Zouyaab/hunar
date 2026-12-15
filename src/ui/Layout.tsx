@@ -21,7 +21,9 @@ export function Layout() {
   const { pathname } = useLocation()
   const live = useAiLive()
   const waiting = me ? db.exchanges.filter((x) => awaits(x, me.id)).length : 0
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="flex min-h-dvh flex-col">

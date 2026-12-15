@@ -7,17 +7,16 @@ import { firstMessage, firstName, matchReason, offlinePlan, offlineSuggestions, 
 
 export type Source = 'ai' | 'offline'
 
-export async function isAiLive(): Promise<boolean> {
-  try {
-    const response = await fetch('/api/ai')
-    return response.ok && (await response.json()).live === true
-  } catch {
-    return false
-  }
-}
+let status: Promise<boolean> | undefined
+/** Is a key set on the server? Asked once, then remembered. */
+export const isAiLive = () =>
+  (status ??= fetch('/api/ai')
+    .then(async (response) => response.ok && (await response.json()).live === true)
+    .catch(() => false))
 
 /** Ask the server. On any failure, or an answer that does not pass `isValid`, use the offline one. */
 async function ask<T>(task: string, input: unknown, isValid: (answer: T) => boolean, offline: T): Promise<{ answer: T; source: Source }> {
+  if (!(await isAiLive())) return { answer: offline, source: 'offline' }
   try {
     const response = await fetch(`/api/ai/${task}`, {
       method: 'POST',

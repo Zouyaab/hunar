@@ -77,7 +77,7 @@ function SwapFinder() {
   const matches = rankMatches(visitor, db.students.filter((s) => s.id !== me?.id))
   const best = matches[0]
   const options = [...skills].sort((a, b) => a.name.localeCompare(b.name)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)
-  const pick = 'mt-1 w-full cursor-pointer rounded-lg bg-surface px-3 py-3 font-display text-lg font-bold text-ink'
+  const pick = 'mt-1 w-full cursor-pointer rounded-lg bg-surface py-3 pr-1 pl-3 font-display text-base font-bold text-ink'
 
   return (
     <div className="card overflow-hidden">

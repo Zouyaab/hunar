@@ -33,7 +33,7 @@ export function Community() {
         {stats.map((s) => <div key={s.label} className="flex flex-col-reverse justify-end"><dt className="text-muted">{s.label}</dt><dd className="font-display text-5xl font-extrabold">{Math.round(s.value * 10) / 10}</dd></div>)}
       </dl>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <section className="card p-5 sm:p-7">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl">Most wanted skills</h2>
