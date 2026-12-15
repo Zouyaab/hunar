@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Hunar helps university students teach what they know and learn what they need, without money." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <title>Hunar</title>
+    <script>
+      // Set the theme before the first paint so the page never flashes.
+      try {
+        const saved = localStorage.getItem('hunar.theme')
+        document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

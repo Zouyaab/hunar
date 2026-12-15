@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+/* One colour rule for the whole app: marigold = teach, peacock teal = learn. */
+:root {
+  --bg: #edf3f0;
+  --surface: #ffffff;
+  --sunken: #e3ebe7;
+  --ink: #0f2622;
+  --muted: #4c625b;
+  --line: #d0dcd7;
+  --teach: #d98a00;
+  --teach-soft: #fdeecb;
+  --teach-ink: #6b4300;
+  --teach-strong: #b06900;
+  --learn: #00897b;
+  --learn-soft: #cfeee8;
+  --learn-ink: #00524a;
+  --alert: #b8174f;
+  --alert-soft: #fbe1ea;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #0b1715;
+  --surface: #12231f;
+  --sunken: #1b322c;
+  --ink: #e8f1ee;
+  --muted: #a0b5ae;
+  --line: #2c4a42;
+  --teach: #c98500;
+  --teach-soft: #3a2a08;
+  --teach-ink: #ffd68a;
+  --teach-strong: #f0a92e;
+  --learn: #199e95;
+  --learn-soft: #0c3833;
+  --learn-ink: #8fe3d8;
+  --alert: #ff7ba6;
+  --alert-soft: #43182a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-teach: var(--teach);
+  --color-teach-soft: var(--teach-soft);
+  --color-teach-ink: var(--teach-ink);
+  --color-teach-strong: var(--teach-strong);
+  --color-learn: var(--learn);
+  --color-learn-soft: var(--learn-soft);
+  --color-learn-ink: var(--learn-ink);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--learn);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--teach-soft);
+    color: var(--teach-ink);
+  }
+}
+
+@layer components {
+  .control {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted/80;
+  }
+  .card {
+    @apply rounded-2xl bg-surface;
+    box-shadow: 0 1px 2px rgb(15 38 34 / 0.07);
+  }
+  dialog::backdrop {
+    background: rgb(5 18 15 / 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

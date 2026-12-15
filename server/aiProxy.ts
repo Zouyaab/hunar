@@ -9,7 +9,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Connect, Plugin } from 'vite'
-import { isTask, SYSTEM, TASKS, type TaskName } from './prompts'
+import { isTask, SYSTEM, TASKS, type TaskName } from './prompts.ts'
 
 const MODEL = 'claude-opus-5-5'
 const MAX_BODY = 20_000
