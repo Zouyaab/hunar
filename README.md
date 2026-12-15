@@ -48,20 +48,20 @@ Open two tabs as two different students to watch requests arrive live. **Reset d
 | Skill matching | `/matches`, with a score, a reason and a full score breakdown |
 | Exchange requests | Send, accept, decline and withdraw, with notifications |
 | Exchange dashboard | `/exchanges`, with pending, accepted, completed and closed tabs |
-| User interface | Responsive, light and dark themes, keyboard friendly. Marigold always means *teach*, teal always means *learn* |
+| User interface | Responsive, light and dark themes, keyboard friendly. In a swap, yellow means *teach* and teal means *learn* |
 
 **Beyond the brief:** 3-way skill chains, session scheduling, reviews, badges, AI learning plans, a skill coach, and a community page with the tile wall and the skills that need teachers.
 
 ## The design idea
 
-*Hunar* also means craft, and Sindh is known for its glazed tilework. So the interface is built from tiles.
+Learning from a friend should feel bright and easy, so every skill is a colourful tile that you can recognise at a glance.
 
-![Marketplace, where each card carries that student's own tiles](docs/market.jpg)
+![Marketplace, where each card shows that student's skills as coloured tiles](docs/market.jpg)
 
-- **Every skill has its own tile pattern.** It is drawn in code by [`src/ui/Tile.tsx`](src/ui/Tile.tsx): the category picks the shape and the skill's position picks how it is turned. There are no image files.
+- **Every skill has its own tile.** The category picks the colour and the skill picks the icon, both in [`src/ui/Tile.tsx`](src/ui/Tile.tsx). The skill's name is always written beside it, so nothing depends on colour alone.
 - **A swap is two halves that lock together**, with the same stepped joint as the logo. The landing page is one large working swap.
 - **Every finished swap adds its tiles to the community wall.** Each profile has its own wall too.
-- Marigold always means *teach* and teal always means *learn*. Students are round, skills are square.
+- In a swap, yellow always means *teach* and teal always means *learn*. Students are round, skills are square.
 
 ## How matching works
 

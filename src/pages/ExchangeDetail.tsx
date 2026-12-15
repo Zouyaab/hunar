@@ -56,7 +56,7 @@ export function ExchangeDetail() {
 
       {x.status === 'completed' && (
         <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-ink p-5 text-bg sm:p-7">
-          <span className="flex gap-1">{x.legs.map((l, i) => <span key={l.teacherId} className="animate-set" style={{ animationDelay: `${300 + i * 200}ms` }}><Tile skillId={l.skillId} tone={i % 2 ? 'learn' : 'teach'} className="size-16" /></span>)}</span>
+          <span className="flex gap-1">{x.legs.map((l, i) => <span key={l.teacherId} className="animate-set" style={{ animationDelay: `${300 + i * 200}ms` }}><Tile skillId={l.skillId} className="size-16" /></span>)}</span>
           <div className="min-w-48 flex-1"><h2 className="text-2xl">{x.legs.length} tiles added to the wall</h2><p className="mt-1 opacity-80">One for every skill taught in this swap.</p></div>
           <Link to="/community" className="inline-flex min-h-11 items-center rounded-lg bg-bg px-4 font-semibold text-ink hover:opacity-90">See the wall</Link>
         </section>

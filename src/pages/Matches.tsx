@@ -74,7 +74,7 @@ function MatchCard({ match, index, wide }: { match: Match; index: number; wide: 
         </div>
         {learn && teach ? <SwapTicket large={wide} teach={teach.skillId} learn={learn.skillId} /> : (
           <div className={`flex items-center gap-3 rounded-xl p-3 ${learn ? 'bg-learn-soft text-learn-ink' : 'bg-teach-soft text-teach-ink'}`}>
-            <Tile skillId={(learn ?? teach).skillId} tone={learn ? 'learn' : 'teach'} />
+            <Tile skillId={(learn ?? teach).skillId} />
             <span><span className="block text-sm">{learn ? 'You learn' : 'You teach'}</span><span className="font-display leading-tight font-bold">{skillName((learn ?? teach).skillId)}</span></span>
           </div>
         )}

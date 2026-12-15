@@ -7,7 +7,7 @@ import { useApp } from './useApp'
 
 /**
  * Every skill taught in a finished swap adds one tile. Outlined squares are waiting for the next swap.
- * With `personId`, only that student's tiles are shown: marigold for taught, teal for learned.
+ * With `personId`, only the swaps that student took part in are shown.
  */
 export function TileWall({ exchanges, personId, slots }: { exchanges: Exchange[]; personId?: string; slots: number }) {
   const { student, skillName } = useApp()
@@ -17,16 +17,12 @@ export function TileWall({ exchanges, personId, slots }: { exchanges: Exchange[]
   const tiles = exchanges
     .flatMap((x) => x.legs.map((leg, i) => ({ ...leg, key: `${x.id}-${i}` })))
     .filter((leg) => !personId || leg.teacherId === personId || leg.learnerId === personId)
-    .map((leg, i) => ({
-      ...leg,
-      tone: (personId ? leg.teacherId === personId : i % 2 === 0) ? ('teach' as const) : ('learn' as const),
-      text: `${name(leg.teacherId)} taught ${name(leg.learnerId)} ${skillName(leg.skillId)}`,
-    }))
+    .map((leg) => ({ ...leg, text: `${name(leg.teacherId)} taught ${name(leg.learnerId)} ${skillName(leg.skillId)}` }))
   const empty = Math.max(0, slots - tiles.length)
 
   return (
     <div>
-      <ul className={`grid gap-1 ${personId ? 'grid-cols-6' : 'grid-cols-6 sm:grid-cols-9 lg:grid-cols-12'}`}>
+      <ul className={`grid gap-2 ${personId ? 'grid-cols-6' : 'grid-cols-6 sm:grid-cols-9 lg:grid-cols-12'}`}>
         {tiles.map((t, i) => (
           <li key={t.key} className="animate-set" style={{ animationDelay: `${i * 45}ms` }}>
             <Link
@@ -36,13 +32,13 @@ export function TileWall({ exchanges, personId, slots }: { exchanges: Exchange[]
               onPointerLeave={() => setActive(null)}
               onFocus={() => setActive(t.text)}
               onBlur={() => setActive(null)}
-              className="block rounded-md transition hover:relative hover:z-10 hover:scale-110"
+              className="block rounded-2xl transition hover:relative hover:z-10 hover:scale-110"
             >
-              <Tile skillId={t.skillId} tone={t.tone} className="aspect-square w-full" />
+              <Tile skillId={t.skillId} className="aspect-square w-full" />
             </Link>
           </li>
         ))}
-        {Array.from({ length: empty }, (_, i) => <li key={i} aria-hidden className="aspect-square rounded-md border border-dashed border-muted/40" />)}
+        {Array.from({ length: empty }, (_, i) => <li key={i} aria-hidden className="aspect-square rounded-[24%] border-2 border-dashed border-muted/40" />)}
       </ul>
       <p className="mt-3 min-h-6 text-muted">{active ?? (tiles.length ? `${tiles.length} ${tiles.length === 1 ? 'tile' : 'tiles'} so far. Point at one to see who taught what.` : 'The first finished swap adds the first tile.')}</p>
     </div>

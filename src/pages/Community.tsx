@@ -56,7 +56,7 @@ export function Community() {
             {gaps.length ? (
               <>
                 <p className="mt-1 mb-3 text-muted">Wanted, but nobody offers them yet.</p>
-                <ul className="space-y-2.5">{gaps.slice(0, 6).map((g) => <li key={g.skillId} className="flex items-center gap-3"><Tile skillId={g.skillId} tone="learn" className="size-10" /><span className="font-medium">{skillName(g.skillId)}</span><span className="ml-auto text-muted">{g.wanted} waiting</span></li>)}</ul>
+                <ul className="space-y-2.5">{gaps.slice(0, 6).map((g) => <li key={g.skillId} className="flex items-center gap-3"><Tile skillId={g.skillId} className="size-10" /><span className="font-medium">{skillName(g.skillId)}</span><span className="ml-auto text-muted">{g.wanted} waiting</span></li>)}</ul>
               </>
             ) : <p className="mt-1 text-muted">Every wanted skill has at least one teacher.</p>}
           </section>

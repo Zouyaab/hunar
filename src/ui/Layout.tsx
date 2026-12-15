@@ -6,7 +6,6 @@ import { markRead } from '../data/services'
 import { awaits } from '../domain/exchange'
 import type { Student } from '../domain/types'
 import { Avatar, ButtonLink, formatDate } from './kit'
-import { TileField } from './Tile'
 import { toast, Toaster } from './toast'
 import { useAiLive, useApp } from './useApp'
 
@@ -64,10 +63,7 @@ export function Layout() {
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10"><Outlet /></main>
 
       <footer className="pb-20 md:pb-0">
-        <div aria-hidden className="relative h-4">
-          <span className="absolute inset-0"><TileField skillId="fitness" size={16} className="tile-teach" /></span>
-          <span className="joint absolute inset-0"><TileField skillId="python" size={16} className="tile-learn" /></span>
-        </div>
+        <div aria-hidden className="relative h-2 bg-half-teach"><span className="joint absolute inset-0 bg-half-learn" /></div>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-muted">
           <p><b className="font-display text-ink">Hunar</b> means skill, or craft, in Urdu. No money, ever.</p>
           <p className="flex items-center gap-1.5"><Sparkles className="size-4" aria-hidden />{live === null ? 'Checking AI' : live ? 'Claude AI is on' : 'AI offline mode'}</p>

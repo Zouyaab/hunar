@@ -25,7 +25,7 @@ export function StudentProfile() {
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
         <section className="card overflow-hidden">
-          <SkillStrip teaches={person.offers.map((s) => s.skillId)} wants={person.wants.map((s) => s.skillId)} size={64} className="h-32 sm:h-40" />
+          <SkillStrip skillIds={[...person.offers, ...person.wants].map((s) => s.skillId)} className="h-32 sm:h-40" icon="size-10 sm:size-14" />
           <div className="px-5 pb-6 sm:px-8 sm:pb-8">
           <span className="relative -mt-16 inline-block rounded-full ring-6 ring-surface"><Avatar student={person} size={112} /></span>
           <div className="mt-3 flex flex-wrap items-end gap-5">
@@ -48,7 +48,7 @@ export function StudentProfile() {
 
         <section className="card p-5 sm:p-8">
           <h2 className="mb-1 text-2xl">{isMe ? 'Your tiles' : `${firstName(person)}’s tiles`}</h2>
-          <p className="mb-4 text-muted">Marigold for skills taught, teal for skills learned.</p>
+          <p className="mb-4 text-muted">One for every skill taught or learned in a finished swap.</p>
           <TileWall exchanges={rep.completed} personId={person.id} slots={6} />
         </section>
 

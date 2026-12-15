@@ -23,11 +23,11 @@ export function SwapTicket({ teach, learn, teachLabel = 'You teach', learnLabel 
       <div className="absolute inset-0 -z-10 animate-from-left bg-teach-soft" />
       <div className="joint absolute inset-0 -z-10 animate-from-right bg-learn-soft" />
       <div className={`${half} pr-4! text-teach-ink sm:pr-7!`}>
-        <Tile skillId={teach} tone="teach" className={tile} />
+        <Tile skillId={teach} className={tile} />
         <span className="min-w-0"><span className="text-sm">{teachLabel}</span><span className={name}>{skillName(teach)}</span></span>
       </div>
       <div className={`${half} pr-2! pl-6! text-learn-ink sm:pl-9!`}>
-        <Tile skillId={learn} tone="learn" className={tile} />
+        <Tile skillId={learn} className={tile} />
         <span className="min-w-0"><span className="text-sm">{learnLabel}</span><span className={name}>{skillName(learn)}</span></span>
       </div>
     </div>

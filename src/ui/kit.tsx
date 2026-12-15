@@ -49,7 +49,7 @@ export function SkillTag({ name, skillId, level, kind, strong }: { name: string;
   const look = kind === 'teach' ? 'bg-teach-soft text-teach-ink' : 'bg-learn-soft text-learn-ink'
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium ${look} ${strong ? 'ring-2 ring-current ring-inset' : ''}`}>
-      {skillId && <Tile skillId={skillId} tone={kind} className="size-5 rounded-sm!" />}
+      {skillId && <Tile skillId={skillId} className="size-5" />}
       {name}
       {level && <LevelDots level={level} />}
     </span>
@@ -134,7 +134,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="rounded-2xl border-2 border-dashed border-line px-6 py-14 text-center">
-      <span aria-hidden className="mb-5 inline-flex gap-1"><Tile skillId="graphic-design" tone="teach" className="size-12" /><span className="size-12 rounded-md border-2 border-dashed border-muted/50" /></span>
+      <span aria-hidden className="mb-5 inline-flex gap-1"><Tile skillId="graphic-design" className="size-12" /><span className="size-12 rounded-md border-2 border-dashed border-muted/50" /></span>
       <h2 className="text-2xl">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-muted">{children}</p>
       {action && <div className="mt-5">{action}</div>}

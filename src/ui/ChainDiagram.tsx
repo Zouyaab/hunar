@@ -29,8 +29,8 @@ export function ChainDiagram({ legs, people, skillName, meId }: { legs: Leg[]; p
         return (
           <g key={leg.teacherId}>
             <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="var(--ink)" strokeWidth="2.5" strokeDasharray="8 6" markerEnd="url(#arrow)" className="animate-flow" />
-            <rect x={mx - 27} y={my - 37} width="54" height="54" rx="9" fill="var(--surface)" />
-            <svg x={mx - 23} y={my - 33} width="46" height="46"><Tile skillId={leg.skillId} tone="teach" className="size-full" /></svg>
+            <rect x={mx - 27} y={my - 37} width="54" height="54" rx="14" fill="var(--surface)" />
+            <svg x={mx - 23} y={my - 33} width="46" height="46"><Tile skillId={leg.skillId} className="size-full" /></svg>
             <rect x={mx - width / 2} y={my + 14} width={width} height="26" rx="6" fill="var(--teach-soft)" stroke="var(--surface)" strokeWidth="3" />
             <text x={mx} y={my + 31.5} textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--teach-ink)">{name}</text>
           </g>

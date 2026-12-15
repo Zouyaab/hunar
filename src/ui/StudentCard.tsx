@@ -47,9 +47,9 @@ export function StudentCard({ student }: { student: Student }) {
   const { rating, reviews } = reputationOf(student, db.exchanges)
   return (
     <article className="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
-      <SkillStrip teaches={student.offers.map((s) => s.skillId)} wants={student.wants.map((s) => s.skillId)} />
+      <SkillStrip skillIds={[...student.offers, ...student.wants].map((s) => s.skillId)} />
       <div className="flex flex-1 flex-col gap-4 px-5 pb-5">
-        <div className="relative -mt-7">
+        <div className="relative -mt-5">
           <span className="inline-block rounded-full ring-4 ring-surface"><Avatar student={student} size={64} /></span>
           {match && <span className="absolute right-0 bottom-0"><MatchLabel kind={match.kind} /></span>}
         </div>

@@ -7,16 +7,16 @@ import { findChains } from '../domain/chains'
 import { rankMatches } from '../domain/matching'
 import type { Student } from '../domain/types'
 import { ChainDiagram } from '../ui/ChainDiagram'
-import { Avatar, Button, ButtonLink } from '../ui/kit'
+import { Avatar, Button, ButtonLink, CATEGORY_ICON } from '../ui/kit'
 import { Score } from '../ui/Score'
 import { MatchLabel, RequestButton } from '../ui/StudentCard'
-import { Tile, TileField, type Tone } from '../ui/Tile'
+import { CATEGORY_COLOUR, SkillIcon, Tile } from '../ui/Tile'
 import { TileWall } from '../ui/TileWall'
 import { useApp, useTitle } from '../ui/useApp'
 
 export function Landing() {
   useTitle('Swap skills, not money')
-  const { db, skill, skills, skillName } = useApp()
+  const { db, skill, skillName } = useApp()
   const chainStart = db.students.find((s) => s.id === 'hamza')
   const chain = chainStart && findChains(chainStart, db.students)[0]
 
@@ -26,24 +26,18 @@ export function Landing() {
 
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="max-w-xl text-3xl sm:text-5xl">Every skill has its own tile</h2>
+          <h2 className="max-w-xl text-3xl sm:text-5xl">What do you want to learn?</h2>
           <ButtonLink look="quiet" to="/market">Open the marketplace</ButtonLink>
         </div>
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {CATEGORIES.map(({ id, name }) => {
+            const Icon = CATEGORY_ICON[id]
             const count = db.students.filter((s) => s.offers.some((o) => skill(o.skillId)?.category === id)).length
-            const first = skills.filter((s) => s.category === id)
             return (
               <li key={id}>
-                <Link to={`/market?category=${id}`} className="group block">
-                  <span className="grid aspect-[4/3] grid-cols-2 grid-rows-2 overflow-hidden rounded-xl">
-                    {/* Four skills from this category, alternating the two brand colours. */}
-                    {[0, 1, 2, 3].map((n) => (
-                      <span key={n} className="overflow-hidden"><span className="block size-full transition duration-500 group-hover:scale-110"><TileField skillId={first[n % first.length].id} size={44} className={n === 0 || n === 3 ? 'tile-teach' : 'tile-learn'} /></span></span>
-                    ))}
-                  </span>
-                  <span className="mt-3 block font-display text-xl leading-tight font-bold group-hover:underline">{name}</span>
-                  <span className="text-muted">{count} {count === 1 ? 'student teaches' : 'students teach'} this</span>
+                <Link to={`/market?category=${id}`} className="group flex h-full min-h-44 flex-col justify-between gap-6 overflow-hidden rounded-3xl p-5 text-[#1b1f3a] transition hover:-translate-y-1 hover:shadow-xl sm:min-h-56 sm:p-6" style={{ background: CATEGORY_COLOUR[id] }}>
+                  <Icon className="size-12 transition duration-300 group-hover:scale-115 group-hover:-rotate-8 sm:size-16" strokeWidth={1.75} aria-hidden />
+                  <span><span className="block font-display text-xl leading-tight font-bold sm:text-2xl">{name}</span><span className="mt-1 block">{count} {count === 1 ? 'student teaches' : 'students teach'} this</span></span>
                 </Link>
               </li>
             )
@@ -88,8 +82,9 @@ function SwapFinder() {
   return (
     <section>
       <div className="bleed relative isolate overflow-hidden bg-half-teach pt-12 pb-0 lg:pt-20 lg:pb-40">
-        <div aria-hidden className="absolute inset-0 -z-10 animate-from-left"><TileField key={teach} skillId={teach} size={132} className="tile-half-teach" /></div>
-        <div aria-hidden className="joint absolute inset-0 -z-10 hidden animate-from-right [--step:2.25rem] lg:block"><TileField key={learn} skillId={learn} size={132} className="tile-half-learn" /></div>
+        {/* A large, faint icon of each chosen skill sits behind the text. */}
+        <div aria-hidden className="absolute inset-0 -z-10 animate-from-left"><SkillIcon key={teach} skillId={teach} className="absolute -bottom-10 -left-16 size-80 -rotate-12 text-white/30 lg:size-104" /></div>
+        <div aria-hidden className="joint absolute inset-0 -z-10 hidden animate-from-right bg-half-learn [--step:2.25rem] lg:block"><SkillIcon key={learn} skillId={learn} className="absolute -right-16 -bottom-10 size-104 rotate-12 text-white/35" /></div>
 
         <h1 className="text-[clamp(3.1rem,6.4vw,5.75rem)] leading-[0.92] font-extrabold tracking-[-0.045em] text-half-teach-ink lg:grid lg:grid-cols-2">
           <span>Swap skills,{' '}</span>
@@ -98,10 +93,9 @@ function SwapFinder() {
         <p className="mt-5 max-w-md text-lg font-medium text-half-teach-ink sm:text-xl">University students teaching each other, an hour for an hour. Pick two skills to see who fits.</p>
 
         <div className="mt-9 lg:mt-12 lg:grid lg:grid-cols-2">
-          <SkillPick label="I can teach" tone="teach" value={teach} onChange={setTeach} />
+          <SkillPick label="I can teach" value={teach} onChange={setTeach} />
           <div className="relative isolate -mx-4 mt-9 overflow-hidden bg-half-learn px-4 pt-8 pb-32 sm:mx-[calc(50%-50vw)] sm:px-[calc(50vw-50%)] lg:mx-0 lg:mt-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:pl-20">
-            <div aria-hidden className="absolute inset-0 -z-10 lg:hidden"><TileField key={learn} skillId={learn} size={110} className="tile-half-learn" /></div>
-            <SkillPick label="I want to learn" tone="learn" value={learn} onChange={setLearn} />
+            <SkillPick label="I want to learn" value={learn} onChange={setLearn} />
           </div>
         </div>
       </div>
@@ -134,12 +128,11 @@ function SwapFinder() {
   )
 }
 
-function SkillPick({ label, tone, value, onChange }: { label: string; tone: Tone; value: string; onChange: (id: string) => void }) {
+function SkillPick({ label, value, onChange }: { label: string; value: string; onChange: (id: string) => void }) {
   const { skills } = useApp()
-  const look = tone === 'teach' ? 'text-half-teach-ink' : 'text-half-learn-ink'
   return (
-    <label className={`flex items-center gap-4 sm:gap-5 ${look}`}>
-      <Tile key={value} skillId={value} tone={tone} className="size-18 animate-set shadow-lg sm:size-24" />
+    <label className="flex items-center gap-4 text-half-teach-ink sm:gap-5">
+      <Tile key={value} skillId={value} className="size-18 animate-set drop-shadow-lg sm:size-24" />
       <span className="min-w-0 flex-1 lg:max-w-sm">
         <span className="text-lg font-medium">{label}</span>
         <span className="relative mt-1 block">

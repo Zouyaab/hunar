@@ -97,7 +97,7 @@ export function Market() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {skillCards.map((s) => (
               <button key={s.id} type="button" disabled={!s.offered} onClick={() => set({ view: '', q: s.name, category: '' })} className="card flex items-center gap-4 p-4 text-left transition enabled:hover:-translate-y-0.5 enabled:hover:shadow-md">
-                <Tile skillId={s.id} tone={s.offered ? 'teach' : 'learn'} className="size-16" />
+                <Tile skillId={s.id} className="size-16" />
                 <span>
                   <span className="block font-display text-lg leading-tight font-bold">{s.name}</span>
                   <span className="text-sm text-muted">{s.offered ? `${s.offered} can teach` : 'Nobody teaches this yet'}, {s.wanted} want to learn</span>
