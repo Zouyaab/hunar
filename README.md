@@ -50,7 +50,18 @@ Open two tabs as two different students to watch requests arrive live. **Reset d
 | Exchange dashboard | `/exchanges`, with pending, accepted, completed and closed tabs |
 | User interface | Responsive, light and dark themes, keyboard friendly. Marigold always means *teach*, teal always means *learn* |
 
-**Beyond the brief:** 3-way skill chains, session scheduling, reviews, badges, AI learning plans, a skill coach, and a community page showing which skills need teachers.
+**Beyond the brief:** 3-way skill chains, session scheduling, reviews, badges, AI learning plans, a skill coach, and a community page with the tile wall and the skills that need teachers.
+
+## The design idea
+
+*Hunar* also means craft, and Sindh is known for its glazed tilework. So the interface is built from tiles.
+
+![Marketplace, where each card carries that student's own tiles](docs/market.jpg)
+
+- **Every skill has its own tile pattern.** It is drawn in code by [`src/ui/Tile.tsx`](src/ui/Tile.tsx): the category picks the shape and the skill's position picks how it is turned. There are no image files.
+- **A swap is two halves that lock together**, with the same stepped joint as the logo. The landing page is one large working swap.
+- **Every finished swap adds its tiles to the community wall.** Each profile has its own wall too.
+- Marigold always means *teach* and teal always means *learn*. Students are round, skills are square.
 
 ## How matching works
 

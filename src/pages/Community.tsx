@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { demandAndSupply, reputationOf } from '../domain/reputation'
 import { Avatar, Button, PageHead, Stars } from '../ui/kit'
 import { DemandChart } from '../ui/DemandChart'
+import { Tile } from '../ui/Tile'
+import { TileWall } from '../ui/TileWall'
 import { useApp, useTitle } from '../ui/useApp'
 
 export function Community() {
@@ -28,9 +30,10 @@ export function Community() {
 
   return (
     <>
-      <PageHead title="Community impact">What students have taught each other so far, and which skills are still needed.</PageHead>
-      <dl className="card mb-6 grid grid-cols-2 gap-6 p-5 sm:p-7 lg:grid-cols-4">
-        {stats.map((s) => <div key={s.label} className="flex flex-col-reverse justify-end"><dt className="text-muted">{s.label}</dt><dd className="font-display text-5xl font-extrabold">{Math.round(s.value * 10) / 10}</dd></div>)}
+      <PageHead title="The wall">Every skill taught in a finished swap adds one tile. This is what students here have taught each other so far.</PageHead>
+      <TileWall exchanges={completed} slots={24} />
+      <dl className="my-12 grid grid-cols-2 gap-8 lg:grid-cols-4">
+        {stats.map((s) => <div key={s.label} className="flex flex-col-reverse justify-end"><dt className="mt-2 text-muted">{s.label}</dt><dd className="font-display text-6xl leading-none font-extrabold tracking-[-0.04em] sm:text-7xl">{Math.round(s.value * 10) / 10}</dd></div>)}
       </dl>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_20rem]">
@@ -53,7 +56,7 @@ export function Community() {
             {gaps.length ? (
               <>
                 <p className="mt-1 mb-3 text-muted">Wanted, but nobody offers them yet.</p>
-                <ul className="space-y-1.5">{gaps.slice(0, 6).map((g) => <li key={g.skillId} className="flex justify-between gap-3"><span className="font-medium">{skillName(g.skillId)}</span><span className="text-muted">{g.wanted} waiting</span></li>)}</ul>
+                <ul className="space-y-2.5">{gaps.slice(0, 6).map((g) => <li key={g.skillId} className="flex items-center gap-3"><Tile skillId={g.skillId} tone="learn" className="size-10" /><span className="font-medium">{skillName(g.skillId)}</span><span className="ml-auto text-muted">{g.wanted} waiting</span></li>)}</ul>
               </>
             ) : <p className="mt-1 text-muted">Every wanted skill has at least one teacher.</p>}
           </section>

@@ -61,7 +61,7 @@ export function RequestDialog({ me, partner, onClose }: { me: Student; partner: 
   return (
     <Modal title={`Swap skills with ${firstName(partner)}`} onClose={onClose}>
       <div className="space-y-6">
-        <SwapTicket teach={skillName(teach)} learn={skillName(learn)} />
+        <SwapTicket teach={teach} learn={learn} />
         <div className="grid gap-5 sm:grid-cols-2">
           <Choice legend="You teach" name="teach" entries={me.offers} wanted={match.canLearnFromMe.map((s) => s.skillId)} hint={`${firstName(partner)} wants this`} value={teach} onChange={setTeach} />
           <Choice legend="You learn" name="learn" entries={partner.offers} wanted={match.canTeachMe.map((s) => s.skillId)} hint="On your list" value={learn} onChange={setLearn} />

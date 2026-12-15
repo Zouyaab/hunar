@@ -17,6 +17,11 @@
   --learn-ink: #00524a;
   --alert: #b8174f;
   --alert-soft: #fbe1ea;
+  /* The two halves of the landing page. */
+  --half-teach: #f4a71d;
+  --half-teach-ink: #2a1a00;
+  --half-learn: #00695f;
+  --half-learn-ink: #ffffff;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -35,6 +40,9 @@
   --learn-ink: #8fe3d8;
   --alert: #ff7ba6;
   --alert-soft: #43182a;
+  --half-teach: #d98f0b;
+  --half-teach-ink: #1c1100;
+  --half-learn: #064f48;
   color-scheme: dark;
 }
 
@@ -56,13 +64,46 @@
   --color-alert-soft: var(--alert-soft);
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --color-half-teach: var(--half-teach);
+  --color-half-teach-ink: var(--half-teach-ink);
+  --color-half-learn: var(--half-learn);
+  --color-half-learn-ink: var(--half-learn-ink);
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-from-left: from-left 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  --animate-from-right: from-right 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  --animate-set: set 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  --animate-flow: flow 0.9s linear infinite;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
     transform: translateY(10px);
+  }
+}
+
+/* The two halves of a swap slide in and lock together. */
+@keyframes from-left {
+  from {
+    transform: translateX(-60%);
+  }
+}
+@keyframes from-right {
+  from {
+    transform: translateX(60%);
+  }
+}
+/* A tile being set into the wall. */
+@keyframes set {
+  from {
+    transform: scale(0.6) rotate(-20deg);
+    opacity: 0;
+  }
+}
+/* Dashes that travel along an arrow, from teacher to learner. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -14;
   }
 }
 
@@ -110,6 +151,49 @@
   .card {
     @apply rounded-2xl bg-surface;
     box-shadow: 0 1px 2px rgb(15 38 34 / 0.07);
+  }
+  /* The learn half covers the right side, with a step in the middle so the halves interlock. */
+  .joint {
+    --step: 0.7rem;
+    clip-path: polygon(
+      calc(50% + var(--step)) 0, 100% 0, 100% 100%, calc(50% - var(--step)) 100%,
+      calc(50% - var(--step)) 50%, calc(50% + var(--step)) 50%
+    );
+  }
+  /* Tile colours: background, main shape, accent. */
+  .tile-teach {
+    --t1: #e79a0f;
+    --t2: #fff0cc;
+    --t3: #7a3d00;
+  }
+  .tile-learn {
+    --t1: #00857a;
+    --t2: #d3f3ed;
+    --t3: #00403b;
+  }
+  /* Tone on tone, for large areas with text on top. */
+  .tile-half-teach {
+    --t1: var(--half-teach);
+    --t2: color-mix(in oklab, var(--half-teach), white 14%);
+    --t3: color-mix(in oklab, var(--half-teach), black 7%);
+  }
+  .tile-half-learn {
+    --t1: var(--half-learn);
+    --t2: color-mix(in oklab, var(--half-learn), white 8%);
+    --t3: color-mix(in oklab, var(--half-learn), black 16%);
+  }
+  /* Current page: the two brand colours, joined. */
+  .nav-on::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.75rem 0;
+    height: 4px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(90deg, var(--teach) 50%, var(--learn) 50%);
+  }
+  .bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
   }
   dialog::backdrop {
     background: rgb(5 18 15 / 0.6);

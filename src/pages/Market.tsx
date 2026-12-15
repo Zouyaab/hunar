@@ -7,6 +7,7 @@ import { searchStudents, type Filters } from '../domain/search'
 import type { CategoryId, Level, SlotId, Student } from '../domain/types'
 import { Button, CATEGORY_ICON, Empty, PageHead } from '../ui/kit'
 import { StudentCard } from '../ui/StudentCard'
+import { Tile } from '../ui/Tile'
 import { useApp, useTitle } from '../ui/useApp'
 
 export function Market() {
@@ -45,17 +46,17 @@ export function Market() {
     <>
       <PageHead title="Marketplace">Find a skill, or the student who can teach it.</PageHead>
 
-      <div className="card mb-6 space-y-4 p-4 sm:p-5">
+      <div className="mb-8 space-y-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" aria-hidden />
-          <input type="search" aria-label="Search skills, students or departments" placeholder="Search skills, students or departments" className="control pl-11" value={filters.text} onChange={(e) => set({ q: e.target.value })} />
+          <Search className="pointer-events-none absolute top-1/2 left-4.5 size-6 -translate-y-1/2 text-muted" aria-hidden />
+          <input type="search" aria-label="Search skills, students or departments" placeholder="Search skills, students or departments" className="control rounded-xl! py-4! pl-13! text-lg! shadow-sm" value={filters.text} onChange={(e) => set({ q: e.target.value })} />
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
           {CATEGORIES.map(({ id, name }) => {
             const Icon = CATEGORY_ICON[id]
             const on = filters.category === id
             return (
-              <button key={id} type="button" aria-pressed={on} onClick={() => set({ category: on ? '' : id })} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition ${on ? 'bg-ink text-bg' : 'bg-sunken hover:bg-line'}`}>
+              <button key={id} type="button" aria-pressed={on} onClick={() => set({ category: on ? '' : id })} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition ${on ? 'bg-ink text-bg' : 'bg-surface shadow-sm hover:bg-sunken'}`}>
                 <Icon className="size-4" aria-hidden /> {name}
               </button>
             )
@@ -88,24 +89,21 @@ export function Market() {
 
       {view === 'students' ? (
         found.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{found.map((s) => <StudentCard key={s.id} student={s} />)}</div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{found.map((s) => <StudentCard key={s.id} student={s} />)}</div>
         ) : (
           <Empty title="No students match these filters" action={<Button onClick={() => set({ q: '', category: '', level: '', time: '' })}>Clear filters</Button>}>Try a broader search, or add this skill to your wish list so others can see it.</Empty>
         )
       ) : skillCards.length ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {skillCards.map((s) => {
-            const Icon = CATEGORY_ICON[s.category]
-            return (
+          {skillCards.map((s) => (
               <button key={s.id} type="button" disabled={!s.offered} onClick={() => set({ view: '', q: s.name, category: '' })} className="card flex items-center gap-4 p-4 text-left transition enabled:hover:-translate-y-0.5 enabled:hover:shadow-md">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sunken"><Icon className="size-6" aria-hidden /></span>
+                <Tile skillId={s.id} tone={s.offered ? 'teach' : 'learn'} className="size-16" />
                 <span>
                   <span className="block font-display text-lg leading-tight font-bold">{s.name}</span>
                   <span className="text-sm text-muted">{s.offered ? `${s.offered} can teach` : 'Nobody teaches this yet'}, {s.wanted} want to learn</span>
                 </span>
               </button>
-            )
-          })}
+          ))}
         </div>
       ) : (
         <Empty title="No skills match" action={<Button onClick={() => set({ q: '', category: '' })}>Clear filters</Button>}>Try another word or category.</Empty>

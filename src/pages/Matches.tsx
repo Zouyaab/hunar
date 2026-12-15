@@ -7,8 +7,10 @@ import type { Student } from '../domain/types'
 import { ChainDiagram } from '../ui/ChainDiagram'
 import { Button, ButtonLink, Empty, PageHead } from '../ui/kit'
 import { ChainDialog, LegLine } from '../ui/RequestDialog'
-import { MatchLabel, RequestButton, StudentHead } from '../ui/StudentCard'
+import { Score, ScoreDetails } from '../ui/Score'
+import { RequestButton, StudentHead } from '../ui/StudentCard'
 import { SwapTicket } from '../ui/SwapTicket'
+import { Tile } from '../ui/Tile'
 import { useApp, useTitle } from '../ui/useApp'
 
 const GROUPS: { kind: MatchKind; title: string; about: string }[] = [
@@ -33,13 +35,13 @@ export function Matches() {
   return (
     <>
       <PageHead title="Your matches" action={<ButtonLink look="quiet" to="/profile">Edit my skills</ButtonLink>}>Ranked by how well your skills, levels and free time fit together.</PageHead>
-      <div className="space-y-12">
+      <div className="space-y-14">
         {sections.filter((s) => s.kind === 'perfect').map((s) => <MatchSection key={s.kind} {...s} me={me} />)}
         {chains.length > 0 && (
           <section>
-            <h2 className="text-2xl">3-way chains</h2>
+            <h2 className="text-2xl sm:text-3xl">3-way chains</h2>
             <p className="mt-1 mb-4 text-muted">No direct swap covers these skills, but three of you can complete a loop.</p>
-            <div className={`grid gap-4 ${chains.length > 1 ? 'lg:grid-cols-2' : ''}`}>{chains.map((c) => <ChainCard key={c.members.map((m) => m.id).join()} chain={c} me={me} wide={chains.length === 1} />)}</div>
+            <div className={`grid grid-cols-1 gap-4 ${chains.length > 1 ? 'lg:grid-cols-2' : ''}`}>{chains.map((c) => <ChainCard key={c.members.map((m) => m.id).join()} chain={c} me={me} wide={chains.length === 1} />)}</div>
           </section>
         )}
         {sections.filter((s) => s.kind !== 'perfect').map((s) => <MatchSection key={s.kind} {...s} me={me} />)}
@@ -51,37 +53,37 @@ export function Matches() {
 function MatchSection({ title, about, items }: { title: string; about: string; items: Match[]; me: Student }) {
   return (
     <section>
-      <h2 className="text-2xl">{title}</h2>
+      <h2 className="text-2xl sm:text-3xl">{title}</h2>
       <p className="mt-1 mb-4 text-muted">{about}</p>
-      <div className={`grid gap-4 ${items.length > 1 ? 'lg:grid-cols-2' : ''}`}>{items.map((m, i) => <MatchCard key={m.student.id} match={m} index={i} />)}</div>
+      <div className={`grid grid-cols-1 gap-4 ${items.length > 1 ? 'lg:grid-cols-2' : ''}`}>{items.map((m, i) => <MatchCard key={m.student.id} match={m} index={i} wide={items.length === 1} />)}</div>
     </section>
   )
 }
 
-function MatchCard({ match, index }: { match: Match; index: number }) {
+function MatchCard({ match, index, wide }: { match: Match; index: number; wide: boolean }) {
   const { skillName } = useApp()
   const learn = match.canTeachMe[0]
   const teach = match.canLearnFromMe[0]
+  // A lone match gets the full width, with the swap on one side and the reasons on the other.
   return (
-    <article className="card flex animate-rise flex-col gap-4 p-5" style={{ animationDelay: `${index * 50}ms` }}>
-      <div className="flex items-start justify-between gap-3">
-        <StudentHead student={match.student} />
-        <p className="text-right font-display text-4xl leading-none font-extrabold">{match.score}<span className="block font-sans text-sm font-normal text-muted">out of 100</span></p>
+    <article className={`card animate-rise p-5 ${wide ? 'grid grid-cols-1 items-center gap-x-10 gap-y-5 sm:p-8 lg:grid-cols-[1.25fr_1fr]' : 'flex flex-col gap-4'}`} style={{ animationDelay: `${index * 50}ms` }}>
+      <div className={wide ? 'space-y-6' : 'space-y-4'}>
+        <div className="flex items-start justify-between gap-3">
+          <StudentHead student={match.student} />
+          <Score match={match} large={wide} />
+        </div>
+        {learn && teach ? <SwapTicket large={wide} teach={teach.skillId} learn={learn.skillId} /> : (
+          <div className={`flex items-center gap-3 rounded-xl p-3 ${learn ? 'bg-learn-soft text-learn-ink' : 'bg-teach-soft text-teach-ink'}`}>
+            <Tile skillId={(learn ?? teach).skillId} tone={learn ? 'learn' : 'teach'} />
+            <span><span className="block text-sm">{learn ? 'You learn' : 'You teach'}</span><span className="font-display leading-tight font-bold">{skillName((learn ?? teach).skillId)}</span></span>
+          </div>
+        )}
       </div>
-      {learn && teach ? <SwapTicket teach={skillName(teach.skillId)} learn={skillName(learn.skillId)} /> : <div><MatchLabel kind={match.kind} /></div>}
-      <p>{matchReason(match, skillName)}</p>
-      <details className="group rounded-xl bg-sunken px-4">
-        <summary className="min-h-11 py-2.5 font-semibold">How this score adds up</summary>
-        <ul className="space-y-2.5 pb-4">
-          {match.breakdown.map((b) => (
-            <li key={b.label} className="text-sm">
-              <span className="flex justify-between"><span>{b.label}</span><span className="tabular-nums">{Math.round(b.points * 10) / 10} of {b.max}</span></span>
-              <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-learn" style={{ width: `${(b.points / b.max) * 100}%` }} /></span>
-            </li>
-          ))}
-        </ul>
-      </details>
-      <RequestButton partner={match.student} className="mt-auto w-full" />
+      <div className={`flex flex-1 flex-col ${wide ? 'gap-5' : 'gap-4'}`}>
+        <p className={wide ? 'text-lg' : ''}>{matchReason(match, skillName)}</p>
+        <ScoreDetails match={match} />
+        <RequestButton partner={match.student} className="mt-auto w-full" />
+      </div>
     </article>
   )
 }
@@ -90,13 +92,13 @@ function ChainCard({ chain, me, wide }: { chain: Chain; me: Student; wide: boole
   const { skillName, student } = useApp()
   const [open, setOpen] = useState(false)
   return (
-    <article className={`card grid items-center gap-5 p-5 ${wide ? 'lg:grid-cols-2 lg:gap-10 lg:p-7' : ''}`}>
+    <article className={`card grid grid-cols-1 items-center gap-5 p-5 ${wide ? 'lg:grid-cols-2 lg:gap-10 lg:p-7' : ''}`}>
       <ChainDiagram legs={chain.legs} people={chain.members} skillName={skillName} meId={me.id} />
       <div>
         <ul className={`space-y-1 ${wide ? 'text-lg' : ''}`}>
-        {chain.legs.map((l) => <li key={l.teacherId}><LegLine teacher={student(l.teacherId)} learner={student(l.learnerId)} skill={skillName(l.skillId)} meId={me.id} /></li>)}
-      </ul>
-      <Button className="mt-5 w-full" onClick={() => setOpen(true)}>Invite both</Button>
+          {chain.legs.map((l) => <li key={l.teacherId}><LegLine teacher={student(l.teacherId)} learner={student(l.learnerId)} skill={skillName(l.skillId)} meId={me.id} /></li>)}
+        </ul>
+        <Button className="mt-5 w-full" onClick={() => setOpen(true)}>Invite both</Button>
       </div>
       {open && <ChainDialog me={me} chain={chain} onClose={() => setOpen(false)} />}
     </article>

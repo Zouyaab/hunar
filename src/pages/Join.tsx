@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { setUserId } from '../data/db'
 import { isProfileReady, logIn, signUp } from '../data/services'
 import { Avatar, Button, Field } from '../ui/kit'
+import { SwapTicket } from '../ui/SwapTicket'
 import { toast } from '../ui/toast'
 import { useApp, useTitle } from '../ui/useApp'
 
@@ -44,9 +45,10 @@ export function Join() {
   }
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-      <form onSubmit={submit} noValidate className="card space-y-5 p-6 sm:p-8">
-        <h1 className="text-3xl">{isNew ? 'Join Hunar' : 'Log in'}</h1>
+    <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1.1fr_1fr]">
+      <form onSubmit={submit} noValidate className="card space-y-5 self-start p-6 sm:p-8">
+        <SwapTicket teach={state?.teach ?? 'graphic-design'} learn={state?.learn ?? 'python'} teachLabel={state?.teach ? 'You teach' : 'Someone teaches'} learnLabel={state?.learn ? 'You learn' : 'and learns'} />
+        <h1 className="text-4xl tracking-[-0.035em]">{isNew ? 'Join Hunar' : 'Log in'}</h1>
         {isNew && <Field label="Name" error={errors.name}><input className="control" autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={Boolean(errors.name)} /></Field>}
         <Field label="Email" error={errors.email} hint="Partners see this only after you both accept a swap."><input className="control" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={Boolean(errors.email)} /></Field>
         <Button type="submit" className="w-full">{isNew ? 'Create profile' : 'Log in'}</Button>

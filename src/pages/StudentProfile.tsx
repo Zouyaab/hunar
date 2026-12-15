@@ -5,7 +5,10 @@ import { learningLeg, teachingLeg } from '../domain/exchange'
 import { matchStudents } from '../domain/matching'
 import { reputationOf } from '../domain/reputation'
 import { Avatar, BadgeShelf, ButtonLink, Empty, formatDate, SkillTags, Stars } from '../ui/kit'
+import { Score, ScoreDetails } from '../ui/Score'
 import { MatchLabel, RequestButton } from '../ui/StudentCard'
+import { SkillStrip } from '../ui/Tile'
+import { TileWall } from '../ui/TileWall'
 import { useApp, useTitle } from '../ui/useApp'
 
 export function StudentProfile() {
@@ -21,11 +24,13 @@ export function StudentProfile() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
-        <section className="card p-5 sm:p-8">
-          <div className="flex flex-wrap items-center gap-5">
-            <Avatar student={person} size={88} />
+        <section className="card overflow-hidden">
+          <SkillStrip teaches={person.offers.map((s) => s.skillId)} wants={person.wants.map((s) => s.skillId)} size={64} className="h-32 sm:h-40" />
+          <div className="px-5 pb-6 sm:px-8 sm:pb-8">
+          <span className="relative -mt-16 inline-block rounded-full ring-6 ring-surface"><Avatar student={person} size={112} /></span>
+          <div className="mt-3 flex flex-wrap items-end gap-5">
             <div className="min-w-0 flex-1">
-              <h1 className="text-3xl sm:text-4xl">{person.name}</h1>
+              <h1 className="text-4xl tracking-[-0.035em] sm:text-5xl">{person.name}</h1>
               <p className="mt-1 text-muted">{person.department ? `${person.department}, year ${person.year}` : 'Profile not finished yet'}</p>
               <div className="mt-1"><Stars rating={rep.rating} count={rep.reviews.length} /></div>
             </div>
@@ -38,6 +43,13 @@ export function StudentProfile() {
           </div>
           <h2 className="mt-6 mb-1 text-lg">Usually free</h2>
           <p className="text-muted">{person.availability.map((a) => SLOTS.find((s) => s.id === a)?.name).join(', ') || 'Not set yet'}</p>
+          </div>
+        </section>
+
+        <section className="card p-5 sm:p-8">
+          <h2 className="mb-1 text-2xl">{isMe ? 'Your tiles' : `${firstName(person)}’s tiles`}</h2>
+          <p className="mb-4 text-muted">Marigold for skills taught, teal for skills learned.</p>
+          <TileWall exchanges={rep.completed} personId={person.id} slots={6} />
         </section>
 
         <section className="card p-5 sm:p-8">
@@ -64,8 +76,9 @@ export function StudentProfile() {
       <aside className="space-y-6">
         {match && (
           <section className="card p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3"><MatchLabel kind={match.kind} /><p className="font-display text-3xl font-extrabold">{match.score}<span className="font-sans text-sm font-normal text-muted"> out of 100</span></p></div>
-            <p className="mt-3">{matchReason(match, skillName)}</p>
+            <div className="flex items-start justify-between gap-3"><MatchLabel kind={match.kind} /><Score match={match} /></div>
+            <p className="my-4">{matchReason(match, skillName)}</p>
+            <ScoreDetails match={match} />
           </section>
         )}
         <section className="card p-5 sm:p-6">

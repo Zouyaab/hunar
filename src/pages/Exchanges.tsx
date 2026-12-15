@@ -29,30 +29,28 @@ export function Exchanges() {
   // Requests that need my answer come first, then the newest.
   const items = mine.filter(current.has).sort((a, b) => Number(awaits(b, me.id)) - Number(awaits(a, me.id)) || b.updatedAt.localeCompare(a.updatedAt))
   const { completed, hours } = reputationOf(me, db.exchanges)
-  const stats = [
-    { label: 'Waiting for you', value: mine.filter((x) => awaits(x, me.id)).length },
-    { label: 'In progress', value: mine.filter(isActive).length },
-    { label: 'Completed', value: completed.length },
-    { label: 'Hours together', value: Math.round(hours * 10) / 10 },
-  ]
+  const waiting = mine.filter((x) => awaits(x, me.id)).length
 
   return (
     <>
-      <PageHead title="My exchanges" action={<ButtonLink to="/matches">Find a partner</ButtonLink>} />
-      <dl className="card mb-7 grid grid-cols-2 gap-y-5 p-5 sm:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="flex flex-col-reverse"><dt className="text-sm text-muted">{s.label}</dt><dd className="font-display text-3xl font-extrabold">{s.value}</dd></div>
-        ))}
-      </dl>
-      <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-sunken p-1" role="group" aria-label="Exchange status">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`min-h-11 flex-1 rounded-lg px-3 font-semibold whitespace-nowrap transition ${tab === t.id ? 'bg-surface shadow-sm' : 'text-muted hover:text-ink'}`}>
-            {t.label} <span className="font-normal text-muted">{mine.filter(t.has).length}</span>
-          </button>
-        ))}
+      <PageHead title="My exchanges" action={<ButtonLink to="/matches">Find a partner</ButtonLink>}>
+        {waiting ? `${waiting} ${waiting === 1 ? 'request needs' : 'requests need'} your answer. ` : 'Nothing is waiting for you. '}
+        {completed.length > 0 && `You have spent ${Math.round(hours * 10) / 10} ${hours === 1 ? 'hour' : 'hours'} swapping skills so far.`}
+      </PageHead>
+      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Exchange status">
+        {TABS.map((t) => {
+          const on = tab === t.id
+          return (
+            <button key={t.id} type="button" aria-pressed={on} onClick={() => setTab(t.id)} className={`relative flex items-end justify-between gap-2 overflow-hidden rounded-2xl px-5 pt-4 pb-5 text-left transition ${on ? 'bg-ink text-bg' : 'bg-surface shadow-sm hover:-translate-y-0.5 hover:shadow-md'}`}>
+              <span className="text-lg font-semibold">{t.label}</span>
+              <span className="font-display text-5xl leading-none font-extrabold tabular-nums">{mine.filter(t.has).length}</span>
+              {on && <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-1.5"><span className="flex-1 bg-teach" /><span className="flex-1 bg-learn" /></span>}
+            </button>
+          )
+        })}
       </div>
       {items.length ? (
-        <div className="grid gap-4 lg:grid-cols-2">{items.map((x) => <ExchangeCard key={x.id} exchange={x} me={me} />)}</div>
+        <div className="grid grid-cols-1 gap-4">{items.map((x) => <ExchangeCard key={x.id} exchange={x} me={me} />)}</div>
       ) : (
         <Empty title={`Nothing ${current.label.toLowerCase()}`} action={tab === 'pending' ? <ButtonLink to="/matches">See my matches</ButtonLink> : undefined}>{current.empty}</Empty>
       )}
@@ -76,23 +74,25 @@ export function statusLine(x: Exchange, me: Student, nameOf: (id: string) => str
 }
 
 function ExchangeCard({ exchange: x, me }: { exchange: Exchange; me: Student }) {
-  const { student, skillName } = useApp()
+  const { student } = useApp()
   const partners = participants(x).filter((id) => id !== me.id).map(student).filter((s) => s !== undefined)
   const nameOf = (id: string) => (student(id) ? firstName(student(id)!) : 'someone')
   const teach = teachingLeg(x, me.id)
   const learn = learningLeg(x, me.id)
   return (
-    <article className="card flex animate-rise flex-col gap-4 p-5">
+    <article className={`card grid animate-rise grid-cols-1 gap-5 p-5 lg:grid-cols-[15rem_1fr_11rem] lg:items-center lg:gap-8 lg:p-6 ${awaits(x, me.id) ? 'ring-2 ring-alert' : ''}`}>
       <div className="flex items-center gap-3">
-        <span className="flex -space-x-3">{partners.map((p) => <span key={p.id} className="rounded-full ring-2 ring-surface"><Avatar student={p} /></span>)}</span>
+        <span className="flex -space-x-4">{partners.map((p) => <span key={p.id} className="rounded-full ring-3 ring-surface"><Avatar student={p} size={52} /></span>)}</span>
         <div className="min-w-0">
-          <h2 className="text-lg"><Link className="hover:underline" to={`/exchanges/${x.id}`}>{partners.map((p) => (partners.length > 1 ? firstName(p) : p.name)).join(' and ')}</Link></h2>
-          <p className={`text-sm ${awaits(x, me.id) ? 'font-semibold text-alert' : 'text-muted'}`}>{isChain(x) && '3-way chain. '}{statusLine(x, me, nameOf)}</p>
+          <h2 className="text-xl"><Link className="hover:underline" to={`/exchanges/${x.id}`}>{partners.map((p) => (partners.length > 1 ? firstName(p) : p.name)).join(' and ')}</Link></h2>
+          <p className={`mt-0.5 text-sm ${awaits(x, me.id) ? 'font-semibold text-alert' : 'text-muted'}`}>{isChain(x) && '3-way chain. '}{statusLine(x, me, nameOf)}</p>
         </div>
       </div>
-      <SwapTicket teach={skillName(teach?.skillId ?? '')} learn={skillName(learn?.skillId ?? '')} />
-      {x.status === 'pending' && x.message && <p className="line-clamp-3 text-muted">“{x.message}”</p>}
-      <div className="mt-auto flex gap-2">
+      <div className="space-y-3">
+        <SwapTicket teach={teach?.skillId ?? ''} learn={learn?.skillId ?? ''} />
+        {x.status === 'pending' && x.message && <p className="line-clamp-2 text-muted">“{x.message}”</p>}
+      </div>
+      <div className="flex flex-wrap gap-2 lg:flex-col">
         {awaits(x, me.id) && (
           <>
             <Button className="flex-1" onClick={() => attempt(() => acceptRequest(x.id, me.id), 'Accepted')}>Accept</Button>

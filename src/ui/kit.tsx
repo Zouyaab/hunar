@@ -8,6 +8,7 @@ import type { Source } from '../ai/client'
 import { LEVELS } from '../domain/catalog'
 import { BADGES, type BadgeId } from '../domain/reputation'
 import type { CategoryId, Level, SkillEntry, Student } from '../domain/types'
+import { Tile } from './Tile'
 
 export const CATEGORY_ICON: Record<CategoryId, LucideIcon> = {
   tech: Code, design: Palette, media: Camera, business: Megaphone, language: Languages, music: Music, academic: BookOpen, life: Dumbbell,
@@ -44,10 +45,11 @@ export function Avatar({ student, size = 44 }: { student: Pick<Student, 'name' |
 }
 
 /** Marigold when someone teaches it, teal when someone wants to learn it. */
-export function SkillTag({ name, level, kind, strong }: { name: string; level?: Level; kind: 'teach' | 'learn'; strong?: boolean }) {
+export function SkillTag({ name, skillId, level, kind, strong }: { name: string; skillId?: string; level?: Level; kind: 'teach' | 'learn'; strong?: boolean }) {
   const look = kind === 'teach' ? 'bg-teach-soft text-teach-ink' : 'bg-learn-soft text-learn-ink'
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium ${look} ${strong ? 'ring-2 ring-current ring-inset' : ''}`}>
+      {skillId && <Tile skillId={skillId} tone={kind} className="size-5 rounded-sm!" />}
       {name}
       {level && <LevelDots level={level} />}
     </span>
@@ -64,7 +66,7 @@ export function SkillTags({ entries, kind, skillName, highlight = [] }: {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {entries.map((e) => (
-        <li key={e.skillId}><SkillTag name={skillName(e.skillId)} level={e.level} kind={kind} strong={highlight.includes(e.skillId)} /></li>
+        <li key={e.skillId}><SkillTag name={skillName(e.skillId)} skillId={e.skillId} level={e.level} kind={kind} strong={highlight.includes(e.skillId)} /></li>
       ))}
     </ul>
   )
@@ -131,8 +133,9 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-line px-6 py-12 text-center">
-      <h2 className="text-xl">{title}</h2>
+    <div className="rounded-2xl border-2 border-dashed border-line px-6 py-14 text-center">
+      <span aria-hidden className="mb-5 inline-flex gap-1"><Tile skillId="graphic-design" tone="teach" className="size-12" /><span className="size-12 rounded-md border-2 border-dashed border-muted/50" /></span>
+      <h2 className="text-2xl">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-muted">{children}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -179,7 +182,7 @@ export function PageHead({ title, children, action }: { title: string; children?
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <h1 className="text-3xl sm:text-4xl">{title}</h1>
+        <h1 className="text-4xl tracking-[-0.035em] sm:text-5xl">{title}</h1>
         {children && <p className="mt-2 text-lg text-muted">{children}</p>}
       </div>
       {action}

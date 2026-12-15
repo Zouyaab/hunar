@@ -10,6 +10,7 @@ import { ChainDiagram } from '../ui/ChainDiagram'
 import { Avatar, Button, ButtonLink, Empty, Field, formatDate, formatDateTime, Skeleton, SkillTag, SourceNote, Stars } from '../ui/kit'
 import { LegLine } from '../ui/RequestDialog'
 import { SwapTicket } from '../ui/SwapTicket'
+import { Tile } from '../ui/Tile'
 import { attempt, toast } from '../ui/toast'
 import { useApp, useTitle } from '../ui/useApp'
 import { statusLine } from './Exchanges'
@@ -33,10 +34,10 @@ export function ExchangeDetail() {
   const agreed = isActive(x) || x.status === 'completed'
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <Link to="/exchanges" className="inline-flex min-h-11 items-center font-semibold text-muted hover:text-ink">Back to my exchanges</Link>
-        <h1 className="text-3xl sm:text-4xl">{isChain(x) ? '3-way chain' : 'Swap'} with {partners.map(firstName).join(' and ')}</h1>
+        <h1 className="text-4xl tracking-[-0.035em] sm:text-5xl">{isChain(x) ? '3-way chain' : 'Swap'} with {partners.map(firstName).join(' and ')}</h1>
         <p className="mt-2 text-lg text-muted">{statusLine(x, me, nameOf)}</p>
       </div>
 
@@ -44,14 +45,22 @@ export function ExchangeDetail() {
         <ol className="flex" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s.status} aria-current={i === step ? 'step' : undefined} className="flex-1 text-xs font-semibold sm:text-sm">
-              <span className={`block h-1.5 ${i === 0 ? 'rounded-l-full' : ''} ${i === 3 ? 'rounded-r-full' : ''} ${i <= step ? 'bg-learn' : 'bg-line'}`} />
-              <span className={`mt-2 flex items-center gap-1 ${i <= step ? '' : 'text-muted'}`}>{i < step && <Check className="hidden size-4 sm:block" aria-hidden />}{s.label}</span>
+              <span className={`block h-2.5 ${i === 0 ? 'rounded-l-full' : ''} ${i === 3 ? 'rounded-r-full' : ''} ${i > step ? 'bg-line' : i % 2 ? 'bg-learn' : 'bg-teach'}`} />
+              <span className={`mt-2 flex items-center gap-1 ${i <= step ? '' : 'text-muted'}`}>{(i < step || x.status === 'completed') && <Check className="hidden size-4 sm:block" aria-hidden />}{s.label}</span>
             </li>
           ))}
         </ol>
       )}
 
-      <SwapTicket large teach={skillName(teachingLeg(x, me.id)?.skillId ?? '')} learn={skillName(learningLeg(x, me.id)?.skillId ?? '')} />
+      <SwapTicket large teach={teachingLeg(x, me.id)?.skillId ?? ''} learn={learningLeg(x, me.id)?.skillId ?? ''} />
+
+      {x.status === 'completed' && (
+        <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-ink p-5 text-bg sm:p-7">
+          <span className="flex gap-1">{x.legs.map((l, i) => <span key={l.teacherId} className="animate-set" style={{ animationDelay: `${300 + i * 200}ms` }}><Tile skillId={l.skillId} tone={i % 2 ? 'learn' : 'teach'} className="size-16" /></span>)}</span>
+          <div className="min-w-48 flex-1"><h2 className="text-2xl">{x.legs.length} tiles added to the wall</h2><p className="mt-1 opacity-80">One for every skill taught in this swap.</p></div>
+          <Link to="/community" className="inline-flex min-h-11 items-center rounded-lg bg-bg px-4 font-semibold text-ink hover:opacity-90">See the wall</Link>
+        </section>
+      )}
 
       {isChain(x) && (
         <section className="card p-5 sm:p-7">
@@ -166,7 +175,7 @@ function PlanCard({ x, me }: { x: Exchange; me: Student }) {
               const learner = student(x.legs[i].learnerId)
               return (
                 <div key={track.skillId}>
-                  <SkillTag name={skillName(track.skillId)} kind={x.legs[i].learnerId === me.id ? 'learn' : 'teach'} />
+                  <SkillTag name={skillName(track.skillId)} skillId={track.skillId} kind={x.legs[i].learnerId === me.id ? 'learn' : 'teach'} />
                   <p className="mt-1.5 text-sm text-muted">For {learner?.id === me.id ? 'you' : learner && firstName(learner)}</p>
                   <ol className="mt-3 space-y-3.5">
                     {track.steps.map((s, n) => (

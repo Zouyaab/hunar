@@ -6,6 +6,7 @@ import { markRead } from '../data/services'
 import { awaits } from '../domain/exchange'
 import type { Student } from '../domain/types'
 import { Avatar, ButtonLink, formatDate } from './kit'
+import { TileField } from './Tile'
 import { toast, Toaster } from './toast'
 import { useAiLive, useApp } from './useApp'
 
@@ -26,16 +27,16 @@ export function Layout() {
   }, [pathname])
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <a href="#main" className="sr-only z-50 rounded-lg bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
       <header className="sticky top-0 z-30 border-b border-line bg-bg">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
           <Link to="/" className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight" aria-label="Hunar home">
             <img src="/logo.svg" alt="" className="size-8" /> Hunar
           </Link>
-          <nav aria-label="Main" className="ml-8 hidden gap-1 md:flex">
+          <nav aria-label="Main" className="ml-8 hidden gap-2 md:flex">
             {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `rounded-lg px-3 py-2 font-semibold transition ${isActive ? 'bg-ink text-bg' : 'text-muted hover:bg-sunken hover:text-ink'}`}>
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => `relative flex h-16 items-center px-3 font-semibold transition ${isActive ? 'nav-on text-ink' : 'text-muted hover:text-ink'}`}>
                 {n.label}
                 {n.to === '/exchanges' && waiting > 0 && <Count n={waiting} />}
               </NavLink>
@@ -62,9 +63,13 @@ export function Layout() {
 
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10"><Outlet /></main>
 
-      <footer className="border-t border-line pb-24 md:pb-0">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-sm text-muted">
-          <p>Hunar means “skill” in Urdu. No money, ever.</p>
+      <footer className="pb-20 md:pb-0">
+        <div aria-hidden className="relative h-4">
+          <span className="absolute inset-0"><TileField skillId="fitness" size={16} className="tile-teach" /></span>
+          <span className="joint absolute inset-0"><TileField skillId="python" size={16} className="tile-learn" /></span>
+        </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-muted">
+          <p><b className="font-display text-ink">Hunar</b> means skill, or craft, in Urdu. No money, ever.</p>
           <p className="flex items-center gap-1.5"><Sparkles className="size-4" aria-hidden />{live === null ? 'Checking AI' : live ? 'Claude AI is on' : 'AI offline mode'}</p>
         </div>
       </footer>

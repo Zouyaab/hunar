@@ -132,7 +132,7 @@ function SkillEditor({ kind, title, entries, blocked, error, onChange }: {
       <ul className="mt-4 space-y-2">
         {entries.map((e) => (
           <li key={e.skillId} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="w-full sm:w-auto sm:flex-1"><SkillTag name={skillName(e.skillId)} kind={kind} /></span>
+            <span className="w-full sm:w-auto sm:flex-1"><SkillTag name={skillName(e.skillId)} skillId={e.skillId} kind={kind} /></span>
             <select aria-label={`${kind === 'teach' ? 'Your level in' : 'Goal for'} ${skillName(e.skillId)}`} className="control flex-1 sm:w-44 sm:flex-none" value={e.level} onChange={(ev) => onChange(entries.map((x) => (x.skillId === e.skillId ? { ...x, level: Number(ev.target.value) as Level } : x)))}>
               {([1, 2, 3] as Level[]).map((l) => <option key={l} value={l}>{kind === 'learn' ? 'Goal: ' : ''}{LEVELS[l]}</option>)}
             </select>
@@ -183,7 +183,7 @@ function SkillCoach({ draft, onAdd }: { draft: Student; onAdd: (skillId: string)
           {ideas.length ? ideas.map((i) => (
             <div key={i.skillId}>
               <div className="flex items-center justify-between gap-2">
-                <SkillTag name={skillName(i.skillId)} kind="teach" />
+                <SkillTag name={skillName(i.skillId)} skillId={i.skillId} kind="teach" />
                 <Button look="quiet" className="px-3!" aria-label={`Add ${skillName(i.skillId)}`} onClick={() => onAdd(i.skillId)}><Plus className="size-4" aria-hidden /> Add</Button>
               </div>
               <p className="mt-1.5 text-sm">{i.reason}</p>
