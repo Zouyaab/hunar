@@ -4,6 +4,14 @@
 
 Built during the AIRICE'26 Vibe Coding Challenge, Air University Karachi.
 
+## Watch the demo
+
+[![Hunar demo video, with a play button](docs/demo.jpg)](https://github.com/Zouyaab/hunar/raw/main/brag-output/hunar-demo-voiceover.mp4)
+
+**[Download the 2-minute demo video](https://github.com/Zouyaab/hunar/raw/main/brag-output/hunar-demo-voiceover.mp4)** (MP4 with voiceover, 23 MB). It follows a new student from the landing page to a finished swap.
+
+Music: Sascha Ende, ende.app (CC BY 4.0)
+
 ![Landing page with a large search and skill categories](docs/landing.jpg)
 
 ## Run it
